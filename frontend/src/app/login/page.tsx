@@ -110,6 +110,15 @@ export default function LoginPage() {
               {submitting ? "Signing in..." : "Sign in securely"}
             </button>
           </form>
+          <p className="mt-6 text-center text-sm text-slate-500">
+            Institution staff?{" "}
+            <Link
+              className="font-semibold text-teal-800 underline underline-offset-4"
+              href="/admin/login"
+            >
+              Open the staff workspace
+            </Link>
+          </p>
         </div>
       </section>
     </main>

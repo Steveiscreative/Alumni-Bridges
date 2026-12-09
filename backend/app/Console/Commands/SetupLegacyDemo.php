@@ -24,6 +24,7 @@ class SetupLegacyDemo extends Command
         $this->createTables();
         $this->seedReferenceData();
         $this->seedAlumni();
+        $this->seedAdmin();
 
         $this->info('Legacy demo directory is ready. Existing records were preserved.');
 
@@ -36,6 +37,17 @@ class SetupLegacyDemo extends Command
             Schema::create('valid_departments', function (Blueprint $table): void {
                 $table->increments('id');
                 $table->string('department')->unique();
+            });
+        }
+
+        if (! Schema::hasTable('admin')) {
+            Schema::create('admin', function (Blueprint $table): void {
+                $table->increments('id');
+                $table->string('email')->unique();
+                $table->string('first_name');
+                $table->string('last_name');
+                $table->string('pwd', 64);
+                $table->unsignedTinyInteger('role_id');
             });
         }
 
@@ -116,6 +128,17 @@ class SetupLegacyDemo extends Command
         foreach (['Bachelor of Arts', 'Bachelor of Science', 'Master of Business Administration'] as $degree) {
             DB::table('valid_degrees')->insertOrIgnore(['degree' => $degree]);
         }
+    }
+
+    private function seedAdmin(): void
+    {
+        DB::table('admin')->insertOrIgnore([
+            'email' => 'admin@example.test',
+            'first_name' => 'Alex',
+            'last_name' => 'Morgan',
+            'pwd' => md5('AdminBridge123!'),
+            'role_id' => 3,
+        ]);
     }
 
     private function seedAlumni(): void

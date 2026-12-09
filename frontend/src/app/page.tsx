@@ -79,6 +79,12 @@ export default function Home() {
             Directory
           </Link>
           <Link
+            className="hidden text-sm font-semibold text-[#42625b] transition hover:text-[#15342f] md:inline"
+            href="/admin/login"
+          >
+            Staff
+          </Link>
+          <Link
             className="rounded-full border border-[#b9c8c1] px-4 py-2.5 text-sm font-semibold transition hover:border-[#174d42] hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#174d42]"
             href="/login"
           >

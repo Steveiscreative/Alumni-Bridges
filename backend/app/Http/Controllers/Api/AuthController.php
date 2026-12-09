@@ -33,6 +33,7 @@ class AuthController extends Controller
             ], 401);
         }
 
+        Auth::guard('admin')->logout();
         Auth::guard('web')->login($alumnus);
         $request->session()->regenerate();
 

@@ -48,6 +48,29 @@ export type AuthUser = {
   role_id: number;
 };
 
+export type AdminUser = {
+  id: number;
+  email: string;
+  first_name: string;
+  last_name: string;
+  role_id: number;
+};
+
+export type AdminDashboard = {
+  alumni_count: number;
+  admin_count: number;
+  donation_count: number;
+  recent_alumni: Array<{
+    id: number;
+    student_id: number;
+    first_name: string;
+    last_name: string;
+    email: string | null;
+    department: string | null;
+    graduation_year: number | null;
+  }>;
+};
+
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export async function getApiHealth(): Promise<ApiHealth> {
@@ -185,4 +208,107 @@ export async function signOut(): Promise<void> {
   });
 
   if (!response.ok) throw new Error("Could not sign out.");
+}
+
+async function postWithCsrf(
+  path: string,
+  body: Record<string, string>,
+): Promise<Response> {
+  const csrfResponse = await fetch(`${apiUrl}/sanctum/csrf-cookie`, {
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+  if (!csrfResponse.ok) {
+    throw new Error("Could not establish a secure session.");
+  }
+
+  const token = csrfToken();
+  if (!token) throw new Error("The API did not provide a CSRF token.");
+
+  return fetch(`${apiUrl}${path}`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      "X-XSRF-TOKEN": token,
+    },
+    body: JSON.stringify(body),
+  });
+}
+
+export async function adminSignIn(
+  email: string,
+  password: string,
+): Promise<AdminUser> {
+  const response = await postWithCsrf("/api/v1/admin/auth/login", {
+    email,
+    password,
+  });
+  const body = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      response.status === 422
+        ? "Enter a valid staff email address and password."
+        : body.message ?? "Staff sign in failed.",
+    );
+  }
+
+  return body.data as AdminUser;
+}
+
+export async function getAdminSession(): Promise<AdminUser | null> {
+  const response = await fetch(`${apiUrl}/api/v1/admin/auth/session`, {
+    cache: "no-store",
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+
+  if (response.status === 401) return null;
+  if (!response.ok) throw new Error("Could not load your staff session.");
+
+  const body = await response.json();
+  return body.data as AdminUser;
+}
+
+export async function getAdminDashboard(): Promise<AdminDashboard> {
+  const response = await fetch(`${apiUrl}/api/v1/admin/dashboard`, {
+    cache: "no-store",
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      response.status === 401
+        ? "Your staff session has ended."
+        : "Could not load the admin dashboard.",
+    );
+  }
+
+  const body = await response.json();
+  return body.data as AdminDashboard;
+}
+
+export async function adminSignOut(): Promise<void> {
+  const csrfResponse = await fetch(`${apiUrl}/sanctum/csrf-cookie`, {
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+  if (!csrfResponse.ok) throw new Error("Could not secure the sign-out request.");
+
+  const token = csrfToken();
+  if (!token) throw new Error("The API did not provide a CSRF token.");
+
+  const response = await fetch(`${apiUrl}/api/v1/admin/auth/session`, {
+    method: "DELETE",
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+      "X-XSRF-TOKEN": token,
+    },
+  });
+
+  if (!response.ok) throw new Error("Could not sign out of the staff workspace.");
 }

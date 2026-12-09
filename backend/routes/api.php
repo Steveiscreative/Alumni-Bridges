@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Api\AdminAuthController;
+use App\Http\Controllers\Api\AdminDashboardController;
 use App\Http\Controllers\Api\AlumniDirectoryController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\HealthController;
@@ -16,5 +18,16 @@ Route::prefix('v1')->group(function (): void {
             ->middleware('auth:web');
         Route::delete('/session', [AuthController::class, 'destroy'])
             ->middleware('auth:web');
+    });
+
+    Route::prefix('admin')->group(function (): void {
+        Route::post('/auth/login', [AdminAuthController::class, 'store'])
+            ->middleware('throttle:5,1');
+        Route::get('/auth/session', [AdminAuthController::class, 'show'])
+            ->middleware('auth:admin');
+        Route::delete('/auth/session', [AdminAuthController::class, 'destroy'])
+            ->middleware('auth:admin');
+        Route::get('/dashboard', AdminDashboardController::class)
+            ->middleware('auth:admin');
     });
 });

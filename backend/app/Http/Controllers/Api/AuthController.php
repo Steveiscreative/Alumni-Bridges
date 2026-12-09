@@ -23,7 +23,7 @@ class AuthController extends Controller
         }
 
         $alumnus = $authenticator->attempt(
-            (string) $request->validated('student_id'),
+            (string) $request->validated('identifier'),
             (string) $request->validated('password'),
         );
 

@@ -135,7 +135,7 @@ DB_PASSWORD=alumni_bridges
 
 The demo setup command is repeatable and preserves records that already exist. To work with legacy features, import a development copy of the original schema and data instead of using production credentials.
 
-For the generated demo records, use student ID `100001` with password `AlumniBridge123!`. Demo credentials are for local development only; the command is disabled in production.
+For the generated demo records, sign in with student ID `100001` or email `maya.chen@example.test` and password `AlumniBridge123!`. Demo credentials are for local development only; the command is disabled in production.
 
 Laravel runs at `http://localhost:8000`. The current API health endpoint is:
 
@@ -149,7 +149,7 @@ The migrated directory endpoint is:
 GET /api/v1/alumni
 ```
 
-Authentication uses `POST /api/v1/auth/login`, `GET /api/v1/auth/session`, and `DELETE /api/v1/auth/session`. First-party browser requests must first request `/sanctum/csrf-cookie` and send the resulting `XSRF-TOKEN`.
+Authentication uses `POST /api/v1/auth/login`, `GET /api/v1/auth/session`, and `DELETE /api/v1/auth/session`. The login request accepts an `identifier` containing either a student ID or email address. First-party browser requests must first request `/sanctum/csrf-cookie` and send the resulting `XSRF-TOKEN`.
 
 ### 3. Start Next.js
 

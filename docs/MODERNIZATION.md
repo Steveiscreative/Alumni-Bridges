@@ -30,7 +30,7 @@ The original application also uses MySQL stored procedures. These remain in plac
 
 1. **Foundation**: establish Laravel, Next.js, API health, CORS, CI, and legacy model mappings.
 2. **Read-only alumni slice**: directory filtering, profile-safe data mapping, and pagination are implemented. Future work adds individual profile reads.
-3. **Identity**: Laravel Sanctum provides cookie-based alumni sessions, CSRF protection, login throttling, generic failures, and a one-time bcrypt rehash after valid legacy MD5 credentials.
+3. **Identity**: Laravel Sanctum provides cookie-based alumni sessions, student ID or email identification, CSRF protection, login throttling, generic failures, and a one-time bcrypt rehash after valid legacy MD5 credentials.
 4. **Alumni writes**: migrate activation and profile editing; verify social-media updates and authorization.
 5. **Administration**: migrate alumni CRUD, reference data, imports, and administrator access.
 6. **Giving and reports**: migrate donation writes, totals, exports, and reporting queries.

@@ -111,7 +111,7 @@ function csrfToken(): string | null {
 }
 
 export async function signIn(
-  studentId: string,
+  identifier: string,
   password: string,
 ): Promise<AuthUser> {
   const csrfResponse = await fetch(`${apiUrl}/sanctum/csrf-cookie`, {
@@ -136,14 +136,14 @@ export async function signIn(
       "Content-Type": "application/json",
       "X-XSRF-TOKEN": token,
     },
-    body: JSON.stringify({ student_id: studentId, password }),
+    body: JSON.stringify({ identifier, password }),
   });
   const body = await response.json();
 
   if (!response.ok) {
     throw new Error(
       response.status === 422
-        ? "Enter a valid student ID and password."
+        ? "Enter a valid student ID or email address and password."
         : body.message ?? "Sign in failed.",
     );
   }

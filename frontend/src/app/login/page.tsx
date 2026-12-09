@@ -19,7 +19,7 @@ export default function LoginPage() {
     const form = new FormData(event.currentTarget);
 
     try {
-      await signIn(String(form.get("student_id")), String(form.get("password")));
+      await signIn(String(form.get("identifier")), String(form.get("password")));
       router.push("/account");
       router.refresh();
     } catch (cause) {
@@ -66,18 +66,18 @@ export default function LoginPage() {
             Access your account
           </h1>
           <p className="mt-3 leading-7 text-slate-500">
-            Use the student ID associated with your alumni record.
+            Use the student ID or email address associated with your alumni
+            record.
           </p>
 
           <form className="mt-9 grid gap-5" onSubmit={handleSubmit}>
             <label className="grid gap-2 text-sm font-semibold text-slate-700">
-              Student ID
+              Student ID or email
               <input
                 autoComplete="username"
                 className="rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
-                inputMode="numeric"
-                maxLength={20}
-                name="student_id"
+                maxLength={255}
+                name="identifier"
                 required
               />
             </label>

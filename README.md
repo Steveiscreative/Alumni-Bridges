@@ -1,65 +1,203 @@
 # Alumni Bridges
 
-Alumni relationship and engagement management for colleges and universities. The repository contains the original CodeIgniter application plus a new Laravel API and Next.js frontend.
+Alumni Bridges is an alumni relationship and engagement platform for colleges and universities. It brings together alumni records, self-service profiles, institutional administration, donations, and giving reports in one system.
 
-## New architecture
+The project began as a CodeIgniter application and is now being modernized into a Laravel JSON API with a Next.js frontend. The legacy application remains in the repository so features can move incrementally without losing access to the existing data or workflows.
+
+## Project goals
+
+- Give staff a reliable place to manage alumni and administrator records.
+- Let alumni find classmates and maintain their own profiles.
+- Track donations and connect gifts to alumni.
+- Provide useful giving reports by year, department, degree, class, and payment type.
+- Replace the legacy interface and data access patterns in small, verifiable stages.
+
+## What is available
+
+### Legacy application
+
+The original application provides:
+
+| Area | Capabilities |
+| --- | --- |
+| Alumni | Sign-in, first-time password setup, directory search, filters, and profile updates |
+| Administration | Alumni CRUD, CSV import, administrator management, departments, degrees, and social networks |
+| Giving | Donation entry, payment types, and alumni-to-donation records |
+| Reporting | Annual giving totals, monthly trends, top donors, and department/class breakdowns |
+
+The legacy application uses server-rendered PHP views, jQuery-era JavaScript, MySQL tables, and stored procedures. Its main code lives under `application/`, `system/`, and `_frontend/`.
+
+### Modern platform
+
+The new platform currently includes:
+
+- A Laravel 13 API with versioned routes under `/api/v1`.
+- A Next.js 16 App Router frontend with TypeScript, React, and Tailwind CSS.
+- A live API health check.
+- A read-only alumni directory with name search, department/degree/year filters, pagination, and empty/error/loading states.
+- Eloquent mappings for the existing legacy tables without changing their schema.
+- A local demo-data command that creates compatible directory tables and representative alumni records.
+- Separate backend and frontend production builds with GitHub Actions.
+
+Authentication, profile writes, administration, donations, and reports still use the legacy implementation or are planned for migration.
+
+## Architecture
 
 ```text
-frontend/   Next.js App Router application
-backend/    Laravel JSON API
-application/
-system/     Original CodeIgniter application (retained during migration)
+Browser
+  │
+  ▼
+frontend/                 Next.js App Router + React + TypeScript
+  │  /api/v1/*
+  ▼
+backend/                  Laravel API + Eloquent
+  │
+  ▼
+MySQL                     Legacy-compatible tables and stored procedures
+
+application/ + system/    Legacy CodeIgniter application
+_frontend/                Legacy Grunt/jQuery frontend source
+database_code.sql         Legacy stored procedures and trigger definitions
+docs/                     Architecture and migration guidance
 ```
 
-The legacy MySQL schema remains the initial source of truth. Laravel models under `backend/app/Models/Legacy` map to the existing tables without relying on automatic timestamps or changing their structure.
+Laravel owns new API behavior and database access, while Next.js owns the new browser experience. Both applications can evolve and deploy independently.
+
+The existing MySQL schema is the initial source of truth. Laravel models in `backend/app/Models/Legacy` explicitly map legacy table names and disable Laravel timestamp assumptions. New code must expose resources explicitly rather than serializing password-bearing database rows directly.
+
+## Data model
+
+The current application is organized around these core records:
+
+- `alumni` — identity, contact details, education, role, and donation total
+- `admin` — administrative users and roles
+- `social_media` — alumni social profiles
+- `donations` and `alumni_donations` — gifts and their alumni relationships
+- `valid_departments`, `valid_degrees`, and other `valid_*` tables — controlled lookup values
+
+Legacy stored procedures perform important validation, updates, and reporting. They remain in place until the relevant behavior is covered by Laravel tests and can be replaced safely.
+
+## Repository map
+
+| Path | Purpose |
+| --- | --- |
+| `frontend/` | Modern Next.js application |
+| `backend/` | Modern Laravel API |
+| `application/` | Legacy CodeIgniter controllers, models, views, and configuration |
+| `system/` | Vendored legacy CodeIgniter framework |
+| `_frontend/` | Legacy frontend source and Grunt project |
+| `database_code.sql` | Stored procedures and donation trigger |
+| `compose.yaml` | Local MySQL development service |
+| `docs/MODERNIZATION.md` | Detailed migration sequence and compatibility rules |
+| `.github/workflows/modernization-ci.yml` | Laravel and Next.js validation pipeline |
 
 ## Requirements
 
 - PHP 8.3+
 - Composer 2
 - Node.js 20+
+- npm
 - MySQL 8
-- Docker (optional, for local MySQL)
+- Docker, if you want the repository-managed local MySQL service
 
 ## Local development
 
-1. Start MySQL if a local instance is not already available:
+### 1. Start MySQL
 
-   ```bash
-   docker compose up -d mysql
-   ```
+```bash
+docker compose up -d mysql
+```
 
-2. Configure and run Laravel:
+The container exposes MySQL on host port `3307`, because `3306` is commonly already used by an installed database or DevKinsta.
 
-   ```bash
-   cd backend
-   cp .env.example .env
-   php artisan key:generate
-   php artisan legacy:setup-demo
-   php artisan serve
-   ```
+### 2. Start Laravel
 
-   For the Docker database, set `DB_PORT=3307` and `DB_PASSWORD=alumni_bridges` in `backend/.env`. Port 3307 avoids the common local MySQL port conflict on 3306. Import a development copy of the legacy database before exercising legacy domains. Do not run Laravel migrations against a production legacy database.
+```bash
+cd backend
+cp .env.example .env
+php artisan key:generate
+php artisan legacy:setup-demo
+php artisan serve
+```
 
-3. Configure and run Next.js in another terminal:
+For the Docker database, ensure `backend/.env` contains:
 
-   ```bash
-   cd frontend
-   cp .env.example .env.local
-   npm run dev
-   ```
+```env
+DB_HOST=127.0.0.1
+DB_PORT=3307
+DB_DATABASE=alumni_bridges
+DB_USERNAME=alumni_bridges
+DB_PASSWORD=alumni_bridges
+```
 
-Open `http://localhost:3000`. The page reports whether it can reach Laravel's versioned health endpoint at `http://localhost:8000/api/v1/health`. Use **Open directory** to exercise the migrated alumni directory.
+The demo setup command is repeatable and preserves records that already exist. To work with legacy features, import a development copy of the original schema and data instead of using production credentials.
+
+Laravel runs at `http://localhost:8000`. The current API health endpoint is:
+
+```text
+GET /api/v1/health
+```
+
+The migrated directory endpoint is:
+
+```text
+GET /api/v1/alumni
+```
+
+### 3. Start Next.js
+
+In a second terminal:
+
+```bash
+cd frontend
+cp .env.example .env.local
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000`, then select **Open directory** to use the new alumni experience.
+
+To stop local MySQL:
+
+```bash
+docker compose down
+```
 
 ## Validation
 
+Run each application's checks independently:
+
 ```bash
-cd backend && php artisan test
-cd frontend && npm run lint && npm run build
+cd backend
+php artisan test
+vendor/bin/pint --test
+
+cd ../frontend
+npm run lint
+npm run build
 ```
 
-## Migration
+Laravel feature tests cover the directory API, filtering, pagination metadata, and sensitive-field exclusion. Next.js validation includes ESLint, TypeScript, and a production build.
 
-The application will be moved behind one domain at a time. No schema rename, destructive migration, or write-path cutover happens in the foundation stage.
+## Modernization approach
 
-See [docs/MODERNIZATION.md](docs/MODERNIZATION.md) for the domain inventory, database rules, API conventions, and cutover sequence.
+The migration is domain-by-domain:
+
+1. **Foundation** — Laravel, Next.js, API health, CORS, CI, and legacy mappings
+2. **Read-only alumni directory** — implemented with search, filters, and pagination
+3. **Identity** — modern API authentication and safe upgrade from legacy password hashes
+4. **Alumni writes** — activation and profile editing
+5. **Administration** — alumni/admin CRUD, reference data, and imports
+6. **Giving and reporting** — donation workflows and analytics
+7. **Cutover** — production routing, observation, rollback, and legacy retirement
+
+No production schema migration or destructive write-path cutover occurs during the current foundation stage.
+
+See [docs/MODERNIZATION.md](docs/MODERNIZATION.md) for database compatibility rules, API conventions, domain definitions, and the release checklist.
+
+## Current safety notes
+
+- Do not run Laravel migrations or the demo setup command against a production legacy database.
+- Legacy authentication uses MD5. The modernization must replace it through a controlled rehash-on-login flow rather than preserving MD5 as the new password format.
+- Back up and test restoring the database before any schema-changing release.
+- Use development data when exercising stored procedures or write paths.

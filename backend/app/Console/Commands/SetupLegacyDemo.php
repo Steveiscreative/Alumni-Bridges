@@ -78,6 +78,33 @@ class SetupLegacyDemo extends Command
                 $table->string('linkedin')->nullable();
             });
         }
+
+        if (! Schema::hasTable('sessions')) {
+            Schema::create('sessions', function (Blueprint $table): void {
+                $table->string('id')->primary();
+                $table->foreignId('user_id')->nullable()->index();
+                $table->string('ip_address', 45)->nullable();
+                $table->text('user_agent')->nullable();
+                $table->longText('payload');
+                $table->integer('last_activity')->index();
+            });
+        }
+
+        if (! Schema::hasTable('cache')) {
+            Schema::create('cache', function (Blueprint $table): void {
+                $table->string('key')->primary();
+                $table->mediumText('value');
+                $table->bigInteger('expiration')->index();
+            });
+        }
+
+        if (! Schema::hasTable('cache_locks')) {
+            Schema::create('cache_locks', function (Blueprint $table): void {
+                $table->string('key')->primary();
+                $table->string('owner');
+                $table->bigInteger('expiration')->index();
+            });
+        }
     }
 
     private function seedReferenceData(): void
@@ -122,6 +149,11 @@ class SetupLegacyDemo extends Command
                 'role_id' => 1,
                 'donation_total' => 0,
             ]);
+
+            DB::table('alumni')
+                ->where('student_id', $studentId)
+                ->whereNull('pwd')
+                ->update(['pwd' => md5('AlumniBridge123!')]);
 
             DB::table('social_media')->insertOrIgnore([
                 'student_id' => $studentId,

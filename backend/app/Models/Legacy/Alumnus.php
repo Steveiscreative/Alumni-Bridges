@@ -2,12 +2,16 @@
 
 namespace App\Models\Legacy;
 
+use Illuminate\Auth\Authenticatable;
+use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-class Alumnus extends Model
+class Alumnus extends Model implements AuthenticatableContract
 {
+    use Authenticatable;
+
     public $timestamps = false;
 
     protected $table = 'alumni';
@@ -23,6 +27,16 @@ class Alumnus extends Model
             'role_id' => 'integer',
             'donation_total' => 'decimal:2',
         ];
+    }
+
+    public function getAuthPasswordName(): string
+    {
+        return 'pwd';
+    }
+
+    public function getAuthPassword(): ?string
+    {
+        return $this->pwd;
     }
 
     public function socialMedia(): HasOne

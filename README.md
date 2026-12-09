@@ -37,9 +37,12 @@ The new platform currently includes:
 - A read-only alumni directory with name search, department/degree/year filters, pagination, and empty/error/loading states.
 - Eloquent mappings for the existing legacy tables without changing their schema.
 - A local demo-data command that creates compatible directory tables and representative alumni records.
+- Secure alumni authentication through Laravel Sanctum with CSRF-protected, HTTP-only session cookies.
+- Automatic migration from legacy MD5 credentials to Laravel's bcrypt password hashes after a successful sign-in.
+- Login throttling, generic authentication errors, and session-aware account/logout screens.
 - Separate backend and frontend production builds with GitHub Actions.
 
-Authentication, profile writes, administration, donations, and reports still use the legacy implementation or are planned for migration.
+Profile writes, administration, donations, and reports still use the legacy implementation or are planned for migration. The modern sign-in flow currently covers alumni accounts.
 
 ## Architecture
 
@@ -132,6 +135,8 @@ DB_PASSWORD=alumni_bridges
 
 The demo setup command is repeatable and preserves records that already exist. To work with legacy features, import a development copy of the original schema and data instead of using production credentials.
 
+For the generated demo records, use student ID `100001` with password `AlumniBridge123!`. Demo credentials are for local development only; the command is disabled in production.
+
 Laravel runs at `http://localhost:8000`. The current API health endpoint is:
 
 ```text
@@ -143,6 +148,8 @@ The migrated directory endpoint is:
 ```text
 GET /api/v1/alumni
 ```
+
+Authentication uses `POST /api/v1/auth/login`, `GET /api/v1/auth/session`, and `DELETE /api/v1/auth/session`. First-party browser requests must first request `/sanctum/csrf-cookie` and send the resulting `XSRF-TOKEN`.
 
 ### 3. Start Next.js
 
@@ -185,7 +192,7 @@ The migration is domain-by-domain:
 
 1. **Foundation** — Laravel, Next.js, API health, CORS, CI, and legacy mappings
 2. **Read-only alumni directory** — implemented with search, filters, and pagination
-3. **Identity** — modern API authentication and safe upgrade from legacy password hashes
+3. **Identity** — implemented with Sanctum sessions, CSRF checks, throttling, and safe upgrade from legacy password hashes
 4. **Alumni writes** — activation and profile editing
 5. **Administration** — alumni/admin CRUD, reference data, and imports
 6. **Giving and reporting** — donation workflows and analytics
@@ -199,5 +206,6 @@ See [docs/MODERNIZATION.md](docs/MODERNIZATION.md) for database compatibility ru
 
 - Do not run Laravel migrations or the demo setup command against a production legacy database.
 - Legacy authentication uses MD5. The modernization must replace it through a controlled rehash-on-login flow rather than preserving MD5 as the new password format.
+- Production must set `SESSION_SECURE_COOKIE=true`, serve both applications over HTTPS, and use an explicit `SANCTUM_STATEFUL_DOMAINS` allowlist.
 - Back up and test restoring the database before any schema-changing release.
 - Use development data when exercising stored procedures or write paths.

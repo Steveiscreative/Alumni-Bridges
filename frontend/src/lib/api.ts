@@ -40,6 +40,14 @@ export type AlumniDirectoryResult =
   | { available: true; directory: AlumniDirectory }
   | { available: false; message: string };
 
+export type AuthUser = {
+  id: number;
+  student_id: number;
+  first_name: string;
+  last_name: string;
+  role_id: number;
+};
+
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export async function getApiHealth(): Promise<ApiHealth> {
@@ -94,4 +102,87 @@ export async function getAlumniDirectory(
         "The Laravel API is not reachable. Start it with `php artisan serve` from the backend directory.",
     };
   }
+}
+
+function csrfToken(): string | null {
+  const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+export async function signIn(
+  studentId: string,
+  password: string,
+): Promise<AuthUser> {
+  const csrfResponse = await fetch(`${apiUrl}/sanctum/csrf-cookie`, {
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+
+  if (!csrfResponse.ok) {
+    throw new Error("Could not establish a secure session.");
+  }
+
+  const token = csrfToken();
+  if (!token) {
+    throw new Error("The API did not provide a CSRF token.");
+  }
+
+  const response = await fetch(`${apiUrl}/api/v1/auth/login`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      "X-XSRF-TOKEN": token,
+    },
+    body: JSON.stringify({ student_id: studentId, password }),
+  });
+  const body = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      response.status === 422
+        ? "Enter a valid student ID and password."
+        : body.message ?? "Sign in failed.",
+    );
+  }
+
+  return body.data as AuthUser;
+}
+
+export async function getSession(): Promise<AuthUser | null> {
+  const response = await fetch(`${apiUrl}/api/v1/auth/session`, {
+    cache: "no-store",
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+
+  if (response.status === 401) return null;
+  if (!response.ok) throw new Error("Could not load your session.");
+
+  const body = await response.json();
+  return body.data as AuthUser;
+}
+
+export async function signOut(): Promise<void> {
+  const csrfResponse = await fetch(`${apiUrl}/sanctum/csrf-cookie`, {
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+  if (!csrfResponse.ok) throw new Error("Could not secure the sign-out request.");
+
+  const token = csrfToken();
+  if (!token) throw new Error("The API did not provide a CSRF token.");
+
+  const response = await fetch(`${apiUrl}/api/v1/auth/session`, {
+    method: "DELETE",
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+      "X-XSRF-TOKEN": token,
+    },
+  });
+
+  if (!response.ok) throw new Error("Could not sign out.");
 }

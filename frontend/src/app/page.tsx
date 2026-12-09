@@ -69,9 +69,14 @@ export default function Home() {
           </span>
           Alumni Bridges
         </Link>
-        <span className="rounded-full border border-slate-300 bg-white/70 px-4 py-2 text-xs font-medium uppercase tracking-[0.16em]">
-          Modernization foundation
-        </span>
+        <div className="flex items-center gap-4">
+          <Link className="text-sm font-semibold text-slate-600" href="/login">
+            Sign in
+          </Link>
+          <span className="rounded-full border border-slate-300 bg-white/70 px-4 py-2 text-xs font-medium uppercase tracking-[0.16em]">
+            Modernization foundation
+          </span>
+        </div>
       </nav>
 
       <section className="mx-auto grid w-full max-w-7xl gap-12 px-6 pb-20 pt-16 lg:grid-cols-[1.25fr_0.75fr] lg:px-10 lg:pt-24">

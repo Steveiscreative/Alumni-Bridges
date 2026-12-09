@@ -30,7 +30,7 @@ The original application also uses MySQL stored procedures. These remain in plac
 
 1. **Foundation**: establish Laravel, Next.js, API health, CORS, CI, and legacy model mappings.
 2. **Read-only alumni slice**: directory filtering, profile-safe data mapping, and pagination are implemented. Future work adds individual profile reads.
-3. **Identity**: add Laravel API authentication and a one-time upgrade from legacy MD5 credentials.
+3. **Identity**: Laravel Sanctum provides cookie-based alumni sessions, CSRF protection, login throttling, generic failures, and a one-time bcrypt rehash after valid legacy MD5 credentials.
 4. **Alumni writes**: migrate activation and profile editing; verify social-media updates and authorization.
 5. **Administration**: migrate alumni CRUD, reference data, imports, and administrator access.
 6. **Giving and reports**: migrate donation writes, totals, exports, and reporting queries.
@@ -44,6 +44,8 @@ The original application also uses MySQL stored procedures. These remain in plac
 - Use authorization policies for alumni-owned profiles and administrator operations.
 - Keep frontend environment values in `NEXT_PUBLIC_API_URL`; do not embed database or service credentials in Next.js.
 - Return stable `422` validation responses and explicit `401`, `403`, `404`, `409`, and `503` responses.
+- Use first-party, credentialed SPA requests protected by Sanctum rather than exposing bearer tokens to browser JavaScript.
+- Require HTTPS and secure, HTTP-only, SameSite session cookies in production.
 
 ## Definition of done for a migrated domain
 

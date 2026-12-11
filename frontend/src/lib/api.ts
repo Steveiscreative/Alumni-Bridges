@@ -1021,3 +1021,34 @@ export async function confirmAlumniActivation(
     );
   }
 }
+
+export async function requestPasswordReset(email: string): Promise<void> {
+  const response = await postWithCsrf("/api/v1/auth/password-reset/request", {
+    email,
+  });
+  if (!response.ok) {
+    const body = await response.json();
+    throw new Error(body.message ?? "Could not request a password reset.");
+  }
+}
+
+export async function confirmPasswordReset(
+  token: string,
+  password: string,
+  confirmation: string,
+): Promise<void> {
+  const response = await postWithCsrf("/api/v1/auth/password-reset/confirm", {
+    token,
+    password,
+    password_confirmation: confirmation,
+  });
+  if (!response.ok) {
+    const body = await response.json();
+    const firstError = Object.values(body.errors ?? {})[0];
+    throw new Error(
+      Array.isArray(firstError)
+        ? firstError[0]
+        : (body.message ?? "Could not reset this password."),
+    );
+  }
+}

@@ -109,6 +109,12 @@ export default function LoginPage() {
             >
               {submitting ? "Signing in..." : "Sign in securely"}
             </button>
+            <Link
+              className="text-center text-sm font-semibold text-teal-800 underline underline-offset-4"
+              href="/forgot-password"
+            >
+              Forgot your password?
+            </Link>
           </form>
           <p className="mt-6 text-center text-sm text-slate-500">
             Institution staff?{" "}

@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\AlumniAccountController;
 use App\Http\Controllers\Api\AlumniActivationController;
 use App\Http\Controllers\Api\AlumniConnectionController;
 use App\Http\Controllers\Api\AlumniDirectoryController;
+use App\Http\Controllers\Api\AlumniPasswordResetController;
 use App\Http\Controllers\Api\AlumniProfileController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CommunityPrivacyController;
@@ -36,6 +37,10 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/activation/request', [AlumniActivationController::class, 'request'])
             ->middleware('throttle:5,1');
         Route::post('/activation/confirm', [AlumniActivationController::class, 'confirm'])
+            ->middleware('throttle:10,1');
+        Route::post('/password-reset/request', [AlumniPasswordResetController::class, 'request'])
+            ->middleware('throttle:5,1');
+        Route::post('/password-reset/confirm', [AlumniPasswordResetController::class, 'confirm'])
             ->middleware('throttle:10,1');
         Route::post('/login', [AuthController::class, 'store'])
             ->middleware('throttle:5,1');

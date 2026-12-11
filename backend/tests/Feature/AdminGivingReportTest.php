@@ -102,6 +102,27 @@ class AdminGivingReportTest extends TestCase
             ->assertJsonPath('monthly.11.total', '0.00');
     }
 
+    public function test_report_can_export_giving_as_csv_without_formula_injection(): void
+    {
+        DB::table('donations')
+            ->where('id', 1)
+            ->update(['payment_type' => '=IMPORTDATA("https://invalid.example")']);
+
+        $response = $this->actingAs($this->admin, 'admin')
+            ->get('/api/v1/admin/reports/giving/export?year=2025')
+            ->assertOk()
+            ->assertHeader('content-type', 'text/csv; charset=UTF-8')
+            ->assertHeader(
+                'content-disposition',
+                'attachment; filename=alumni-giving-2025.csv',
+            );
+
+        $csv = $response->streamedContent();
+        $this->assertStringContainsString('"Student ID",Donor,Department', $csv);
+        $this->assertStringContainsString("'=IMPORTDATA", $csv);
+        $this->assertStringContainsString('Maya Chen', $csv);
+    }
+
     private function gift(int $studentId, float $amount, string $paymentType, string $date): void
     {
         $donationId = DB::table('donations')->insertGetId([

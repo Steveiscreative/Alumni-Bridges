@@ -200,7 +200,7 @@ The migration is domain-by-domain:
 3. **Identity** — implemented with Sanctum sessions, CSRF checks, throttling, safe legacy hash upgrades, activation, and password reset
 4. **Alumni writes** — self-service contact/social updates, secure password rotation, and one-time emailed activation are implemented
 5. **Administration** — staff authentication, the dashboard, alumni create/edit, CSV imports, reference data, and staff-account governance are implemented.
-6. **Giving and reporting** — donation entry, alumni allocation, filtered records, annual summaries, monthly trends, and giving breakdowns are implemented; exports remain
+6. **Giving and reporting** — donation entry, alumni allocation, filtered records, annual summaries, monthly trends, giving breakdowns, and spreadsheet-safe CSV exports are implemented
 7. **Community** — privacy-aware alumni profiles, profile introductions, connection requests with notes, and connection management are implemented
 8. **Cutover** — production routing, observation, rollback, and legacy retirement
 

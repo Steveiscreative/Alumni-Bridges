@@ -3,7 +3,11 @@
 import { useEffect, useState } from "react";
 
 import { AdminShell } from "@/components/AdminShell";
-import { GivingReport, getGivingReport } from "@/lib/api";
+import {
+  GivingReport,
+  getGivingReport,
+  getGivingReportExportUrl,
+} from "@/lib/api";
 
 const money = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -49,23 +53,33 @@ function GivingReports() {
             institutional groups behind the total.
           </p>
         </div>
-        <label className="grid gap-2 text-sm font-semibold text-[#274a43]">
-          Report year
-          <select
-            className="min-w-32 rounded-xl border border-[#b8c8c1] bg-white px-4 py-3 font-normal outline-none focus:border-[#2b7667] focus:ring-2 focus:ring-[#d5e5dc]"
-            onChange={(event) => {
-              setLoading(true);
-              setYear(Number(event.target.value));
-            }}
-            value={year ?? report?.year ?? ""}
-          >
-            {report?.options.years.map((value) => (
-              <option key={value} value={value}>
-                {value}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="flex items-end gap-3">
+          <label className="grid gap-2 text-sm font-semibold text-[#274a43]">
+            Report year
+            <select
+              className="min-w-32 rounded-xl border border-[#b8c8c1] bg-white px-4 py-3 font-normal outline-none focus:border-[#2b7667] focus:ring-2 focus:ring-[#d5e5dc]"
+              onChange={(event) => {
+                setLoading(true);
+                setYear(Number(event.target.value));
+              }}
+              value={year ?? report?.year ?? ""}
+            >
+              {report?.options.years.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </label>
+          {report && (
+            <a
+              className="rounded-xl border border-[#b8c8c1] bg-white px-4 py-3 text-sm font-semibold transition hover:border-[#174d42]"
+              href={getGivingReportExportUrl(report.year)}
+            >
+              Export CSV
+            </a>
+          )}
+        </div>
       </div>
 
       {loading && <p className="mt-10 text-[#71827d]">Loading report...</p>}

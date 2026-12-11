@@ -872,6 +872,10 @@ export async function getGivingReport(year?: number): Promise<GivingReport> {
   return adminRequest(`/api/v1/admin/reports/giving${params}`);
 }
 
+export function getGivingReportExportUrl(year: number): string {
+  return `${apiUrl}/api/v1/admin/reports/giving/export?year=${year}`;
+}
+
 export async function getCommunityProfile(
   alumnusId: number,
 ): Promise<{ data: CommunityProfile; connection_id: number | null }> {

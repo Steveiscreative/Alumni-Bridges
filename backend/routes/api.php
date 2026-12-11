@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\AdminAuthController;
 use App\Http\Controllers\Api\AdminDashboardController;
 use App\Http\Controllers\Api\AdminDonationController;
 use App\Http\Controllers\Api\AdminGivingReportController;
+use App\Http\Controllers\Api\AdminGivingReportExportController;
 use App\Http\Controllers\Api\AdminReferenceDataController;
 use App\Http\Controllers\Api\AlumniAccountController;
 use App\Http\Controllers\Api\AlumniActivationController;
@@ -92,6 +93,8 @@ Route::prefix('v1')->group(function (): void {
         Route::post('donations', [AdminDonationController::class, 'store'])
             ->middleware(['auth:admin', 'admin.role']);
         Route::get('reports/giving', AdminGivingReportController::class)
+            ->middleware(['auth:admin', 'admin.role']);
+        Route::get('reports/giving/export', AdminGivingReportExportController::class)
             ->middleware(['auth:admin', 'admin.role']);
     });
 });

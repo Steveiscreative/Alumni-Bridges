@@ -33,7 +33,7 @@ The original application also uses MySQL stored procedures. These remain in plac
 3. **Identity**: Laravel Sanctum provides cookie-based alumni sessions, student ID or email identification, CSRF protection, login throttling, generic failures, one-time bcrypt upgrades, activation tokens, and password reset tokens.
 4. **Alumni writes**: self-service contact/social updates, current-password-verified rotation, and one-time emailed activation with hashed expiring tokens are implemented.
 5. **Administration**: secure staff authentication, a dashboard, authorized alumni create/edit workflows, validated CSV imports, transactional reference data, and administrator-only staff-account management are implemented.
-6. **Giving and reports**: transactional donation entry, alumni allocation, cached-total recomputation, filtering, annual totals, monthly trends, class/department/payment breakdowns, and top donors are implemented. Next add exports.
+6. **Giving and reports**: transactional donation entry, alumni allocation, cached-total recomputation, filtering, annual totals, monthly trends, class/department/payment breakdowns, top donors, and spreadsheet-safe CSV exports are implemented.
 7. **Community**: additive privacy and connection tables provide discoverability controls, profile introductions, request notes, and consent-based connection management.
 8. **Cutover**: route production traffic to Next.js, retain CodeIgniter as a rollback deployment, then archive it after the observation window.
 

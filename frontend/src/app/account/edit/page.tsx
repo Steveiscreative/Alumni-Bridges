@@ -10,6 +10,7 @@ import {
   updateAlumniAccount,
   updateAlumniPassword,
 } from "@/lib/api";
+import { useAuthStore } from "@/stores/auth-store";
 
 export default function EditAccountPage() {
   const router = useRouter();
@@ -18,6 +19,7 @@ export default function EditAccountPage() {
   const [saved, setSaved] = useState(false);
   const [profileSaving, setProfileSaving] = useState(false);
   const [passwordSaving, setPasswordSaving] = useState(false);
+  const clearAlumni = useAuthStore((state) => state.clearAlumni);
 
   useEffect(() => {
     getAlumniAccount()
@@ -66,6 +68,7 @@ export default function EditAccountPage() {
         password: String(form.get("password")),
         password_confirmation: String(form.get("password_confirmation")),
       });
+      clearAlumni();
       router.replace("/login");
       router.refresh();
     } catch (cause) {

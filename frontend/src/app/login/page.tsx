@@ -5,11 +5,13 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 
 import { signIn } from "@/lib/api";
+import { useAuthStore } from "@/stores/auth-store";
 
 export default function LoginPage() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const setAlumni = useAuthStore((state) => state.setAlumni);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -19,7 +21,11 @@ export default function LoginPage() {
     const form = new FormData(event.currentTarget);
 
     try {
-      await signIn(String(form.get("identifier")), String(form.get("password")));
+      const user = await signIn(
+        String(form.get("identifier")),
+        String(form.get("password")),
+      );
+      setAlumni(user);
       router.push("/account");
       router.refresh();
     } catch (cause) {

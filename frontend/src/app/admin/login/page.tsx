@@ -5,11 +5,13 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 
 import { adminSignIn } from "@/lib/api";
+import { useAuthStore } from "@/stores/auth-store";
 
 export default function AdminLoginPage() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const setAdmin = useAuthStore((state) => state.setAdmin);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -19,10 +21,11 @@ export default function AdminLoginPage() {
     const form = new FormData(event.currentTarget);
 
     try {
-      await adminSignIn(
+      const admin = await adminSignIn(
         String(form.get("email")),
         String(form.get("password")),
       );
+      setAdmin(admin);
       router.push("/admin");
       router.refresh();
     } catch (cause) {

@@ -2,34 +2,28 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useEffect } from "react";
 
-import { AdminUser, adminSignOut, getAdminSession } from "@/lib/api";
+import { adminSignOut } from "@/lib/api";
+import { useAuthStore } from "@/stores/auth-store";
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const [admin, setAdmin] = useState<AdminUser | null>(null);
-  const [checking, setChecking] = useState(true);
+  const admin = useAuthStore((state) => state.admin);
+  const hydrated = useAuthStore((state) => state.hydrated);
+  const clearAdmin = useAuthStore((state) => state.clearAdmin);
 
   useEffect(() => {
-    getAdminSession()
-      .then((session) => {
-        if (!session) {
-          router.replace("/admin/login");
-          return;
-        }
-        setAdmin(session);
-      })
-      .catch(() => router.replace("/admin/login"))
-      .finally(() => setChecking(false));
-  }, [router]);
+    if (hydrated && !admin) router.replace("/admin/login");
+  }, [admin, hydrated, router]);
 
   async function handleSignOut() {
     await adminSignOut();
+    clearAdmin();
     router.replace("/admin/login");
   }
 
-  if (checking) {
+  if (!hydrated) {
     return (
       <main className="grid min-h-screen place-items-center bg-[#f4f1e9] text-[#657a74]">
         Loading staff workspace...

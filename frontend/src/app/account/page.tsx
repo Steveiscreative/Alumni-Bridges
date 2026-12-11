@@ -4,32 +4,24 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { AuthUser, getSession, signOut } from "@/lib/api";
+import { signOut } from "@/lib/api";
+import { useAuthStore } from "@/stores/auth-store";
 
 export default function AccountPage() {
   const router = useRouter();
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [loading, setLoading] = useState(true);
+  const user = useAuthStore((state) => state.alumni);
+  const hydrated = useAuthStore((state) => state.hydrated);
+  const clearAlumni = useAuthStore((state) => state.clearAlumni);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    getSession()
-      .then((session) => {
-        if (!session) {
-          router.replace("/login");
-          return;
-        }
-        setUser(session);
-      })
-      .catch((cause) => {
-        setError(cause instanceof Error ? cause.message : "Session unavailable.");
-      })
-      .finally(() => setLoading(false));
-  }, [router]);
+    if (hydrated && !user) router.replace("/login");
+  }, [hydrated, router, user]);
 
   async function handleSignOut() {
     try {
       await signOut();
+      clearAlumni();
       router.replace("/login");
       router.refresh();
     } catch (cause) {
@@ -57,7 +49,7 @@ export default function AccountPage() {
       </nav>
 
       <section className="mx-auto w-full max-w-3xl px-6 py-16">
-        {loading && (
+        {!hydrated && (
           <div className="rounded-3xl bg-white p-10 text-slate-500 shadow-sm">
             Loading secure session...
           </div>
@@ -67,7 +59,7 @@ export default function AccountPage() {
             {error}
           </div>
         )}
-        {user && (
+        {hydrated && user && (
           <div className="rounded-3xl bg-slate-950 p-10 text-white shadow-2xl shadow-slate-900/10">
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-teal-300">
               Authenticated session

@@ -6,39 +6,39 @@ import { useEffect, useState } from "react";
 
 import {
   AdminDashboard,
-  AdminUser,
   adminSignOut,
   getAdminDashboard,
-  getAdminSession,
 } from "@/lib/api";
+import { useAuthStore } from "@/stores/auth-store";
 
 export default function AdminPage() {
   const router = useRouter();
-  const [admin, setAdmin] = useState<AdminUser | null>(null);
+  const admin = useAuthStore((state) => state.admin);
+  const hydrated = useAuthStore((state) => state.hydrated);
+  const clearAdmin = useAuthStore((state) => state.clearAdmin);
   const [dashboard, setDashboard] = useState<AdminDashboard | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    getAdminSession()
-      .then(async (session) => {
-        if (!session) {
-          router.replace("/admin/login");
-          return;
-        }
-        const data = await getAdminDashboard();
-        setAdmin(session);
-        setDashboard(data);
-      })
+    if (hydrated && !admin) {
+      router.replace("/admin/login");
+      return;
+    }
+    if (!admin) return;
+
+    getAdminDashboard()
+      .then(setDashboard)
       .catch((cause) => {
         setError(cause instanceof Error ? cause.message : "Dashboard unavailable.");
       })
       .finally(() => setLoading(false));
-  }, [router]);
+  }, [admin, hydrated, router]);
 
   async function handleSignOut() {
     try {
       await adminSignOut();
+      clearAdmin();
       router.replace("/admin/login");
       router.refresh();
     } catch (cause) {

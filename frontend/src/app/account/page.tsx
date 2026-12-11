@@ -98,6 +98,12 @@ export default function AccountPage() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 className="rounded-full bg-white px-5 py-3 text-sm font-semibold text-slate-950"
+                href="/account/edit"
+              >
+                Edit account
+              </Link>
+              <Link
+                className="rounded-full border border-white/25 px-5 py-3 text-sm font-semibold text-white"
                 href="/community/privacy"
               >
                 Profile & privacy

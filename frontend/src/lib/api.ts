@@ -246,6 +246,27 @@ export type ConnectionList = {
   connections: Connection[];
 };
 
+export type AlumniAccountProfile = {
+  id: number;
+  student_id: number;
+  first_name: string;
+  last_name: string;
+  street: string | null;
+  city: string | null;
+  state: string | null;
+  zip_code: string | null;
+  email: string | null;
+  telephone: string | null;
+  degree: string | null;
+  department: string | null;
+  graduation_year: number | null;
+  social_media: {
+    twitter: string | null;
+    facebook: string | null;
+    linkedin: string | null;
+  };
+};
+
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export async function getApiHealth(): Promise<ApiHealth> {
@@ -933,4 +954,30 @@ export async function acceptConnection(id: number): Promise<void> {
 
 export async function removeConnection(id: number): Promise<void> {
   await communityMutation(`/api/v1/community/connections/${id}`, "DELETE");
+}
+
+export async function getAlumniAccount(): Promise<AlumniAccountProfile> {
+  const response = await adminRequest<{ data: AlumniAccountProfile }>(
+    "/api/v1/account",
+  );
+  return response.data;
+}
+
+export async function updateAlumniAccount(
+  body: Record<string, string | null>,
+): Promise<AlumniAccountProfile> {
+  const response = await communityMutation<{ data: AlumniAccountProfile }>(
+    "/api/v1/account",
+    "PATCH",
+    body as Record<string, unknown>,
+  );
+  return response.data;
+}
+
+export async function updateAlumniPassword(body: {
+  current_password: string;
+  password: string;
+  password_confirmation: string;
+}): Promise<void> {
+  await communityMutation("/api/v1/account/password", "PUT", body);
 }

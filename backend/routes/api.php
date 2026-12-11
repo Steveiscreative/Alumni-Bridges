@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\AdminDashboardController;
 use App\Http\Controllers\Api\AdminDonationController;
 use App\Http\Controllers\Api\AdminGivingReportController;
 use App\Http\Controllers\Api\AdminReferenceDataController;
+use App\Http\Controllers\Api\AlumniAccountController;
 use App\Http\Controllers\Api\AlumniConnectionController;
 use App\Http\Controllers\Api\AlumniDirectoryController;
 use App\Http\Controllers\Api\AlumniProfileController;
@@ -37,6 +38,12 @@ Route::prefix('v1')->group(function (): void {
             ->middleware('auth:web');
         Route::delete('/session', [AuthController::class, 'destroy'])
             ->middleware('auth:web');
+    });
+
+    Route::prefix('account')->middleware('auth:web')->group(function (): void {
+        Route::get('/', [AlumniAccountController::class, 'show']);
+        Route::patch('/', [AlumniAccountController::class, 'update']);
+        Route::put('/password', [AlumniAccountController::class, 'updatePassword']);
     });
 
     Route::prefix('admin')->group(function (): void {

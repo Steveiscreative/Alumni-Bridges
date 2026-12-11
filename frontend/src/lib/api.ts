@@ -71,6 +71,37 @@ export type AdminDashboard = {
   }>;
 };
 
+export type AdminAlumnus = {
+  id: number;
+  student_id: number;
+  first_name: string;
+  last_name: string;
+  street: string | null;
+  city: string | null;
+  state: string | null;
+  zip_code: string | null;
+  email: string | null;
+  telephone: string | null;
+  degree: string | null;
+  department: string | null;
+  graduation_year: number | null;
+  has_credentials: boolean;
+};
+
+export type AdminAlumniList = {
+  data: AdminAlumnus[];
+  meta: {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+  };
+  options: {
+    degrees: string[];
+    departments: string[];
+  };
+};
+
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export async function getApiHealth(): Promise<ApiHealth> {
@@ -311,4 +342,88 @@ export async function adminSignOut(): Promise<void> {
   });
 
   if (!response.ok) throw new Error("Could not sign out of the staff workspace.");
+}
+
+async function adminRequest<T>(path: string): Promise<T> {
+  const response = await fetch(`${apiUrl}${path}`, {
+    cache: "no-store",
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+  const body = await response.json();
+
+  if (!response.ok) {
+    throw new Error(body.message ?? "The staff request failed.");
+  }
+
+  return body as T;
+}
+
+export async function getAdminAlumni(
+  search = "",
+  page = 1,
+): Promise<AdminAlumniList> {
+  const params = new URLSearchParams({ page: String(page) });
+  if (search) params.set("q", search);
+
+  return adminRequest<AdminAlumniList>(
+    `/api/v1/admin/alumni?${params.toString()}`,
+  );
+}
+
+export async function getAdminAlumnus(
+  id: number,
+): Promise<{ data: AdminAlumnus; options: AdminAlumniList["options"] }> {
+  return adminRequest(`/api/v1/admin/alumni/${id}`);
+}
+
+async function alumniMutation(
+  path: string,
+  method: "POST" | "PATCH",
+  body: Record<string, string | number | null>,
+): Promise<AdminAlumnus> {
+  const csrfResponse = await fetch(`${apiUrl}/sanctum/csrf-cookie`, {
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+  if (!csrfResponse.ok) throw new Error("Could not secure this request.");
+
+  const token = csrfToken();
+  if (!token) throw new Error("The API did not provide a CSRF token.");
+
+  const response = await fetch(`${apiUrl}${path}`, {
+    method,
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      "X-XSRF-TOKEN": token,
+    },
+    body: JSON.stringify(body),
+  });
+  const responseBody = await response.json();
+
+  if (!response.ok) {
+    const firstError = Object.values(responseBody.errors ?? {})[0];
+    throw new Error(
+      Array.isArray(firstError)
+        ? firstError[0]
+        : (responseBody.message ?? "Could not save the alumni record."),
+    );
+  }
+
+  return responseBody.data as AdminAlumnus;
+}
+
+export async function createAdminAlumnus(
+  body: Record<string, string | number | null>,
+): Promise<AdminAlumnus> {
+  return alumniMutation("/api/v1/admin/alumni", "POST", body);
+}
+
+export async function updateAdminAlumnus(
+  id: number,
+  body: Record<string, string | number | null>,
+): Promise<AdminAlumnus> {
+  return alumniMutation(`/api/v1/admin/alumni/${id}`, "PATCH", body);
 }

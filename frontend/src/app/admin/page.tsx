@@ -101,12 +101,20 @@ export default function AdminPage() {
                   modern platform.
                 </p>
               </div>
-              <Link
-                className="inline-flex items-center justify-center rounded-full border border-[#adc1b8] bg-white px-5 py-3 text-sm font-semibold transition hover:border-[#174d42]"
-                href="/alumni"
-              >
-                View alumni directory
-              </Link>
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  className="inline-flex items-center justify-center rounded-full bg-[#174d42] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#103c34]"
+                  href="/admin/alumni"
+                >
+                  Manage alumni
+                </Link>
+                <Link
+                  className="inline-flex items-center justify-center rounded-full border border-[#adc1b8] bg-white px-5 py-3 text-sm font-semibold transition hover:border-[#174d42]"
+                  href="/alumni"
+                >
+                  Public directory
+                </Link>
+              </div>
             </div>
 
             <section className="mt-12 grid gap-px overflow-hidden rounded-3xl border border-[#c9d5cf] bg-[#c9d5cf] sm:grid-cols-3">

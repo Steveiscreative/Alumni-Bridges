@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AdminAlumniController;
 use App\Http\Controllers\Api\AdminAuthController;
 use App\Http\Controllers\Api\AdminDashboardController;
 use App\Http\Controllers\Api\AlumniDirectoryController;
@@ -28,6 +29,9 @@ Route::prefix('v1')->group(function (): void {
         Route::delete('/auth/session', [AdminAuthController::class, 'destroy'])
             ->middleware('auth:admin');
         Route::get('/dashboard', AdminDashboardController::class)
-            ->middleware('auth:admin');
+            ->middleware(['auth:admin', 'admin.role']);
+        Route::apiResource('alumni', AdminAlumniController::class)
+            ->except('destroy')
+            ->middleware(['auth:admin', 'admin.role']);
     });
 });

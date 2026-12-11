@@ -40,10 +40,10 @@ The new platform currently includes:
 - Secure alumni and staff authentication through Laravel Sanctum with isolated, CSRF-protected, HTTP-only session cookies.
 - Automatic migration from legacy MD5 credentials to Laravel's bcrypt password hashes after a successful sign-in.
 - Login throttling, generic authentication errors, and session-aware account/logout screens.
-- A read-only staff dashboard with record totals and recent alumni.
+- A staff dashboard with record totals, recent alumni, and protected alumni create/edit workflows.
 - Separate backend and frontend production builds with GitHub Actions.
 
-Profile writes, administration mutations, donations, and reports still use the legacy implementation or are planned for migration. Alumni and staff authentication are available, and the first staff view is intentionally read-only.
+Alumni profile writes, administrator management, reference-data editing, imports, donations, and reports still use the legacy implementation or are planned for migration. Staff can now create and edit alumni records through an authorized, validated modern workflow.
 
 ## Architecture
 
@@ -138,7 +138,7 @@ The demo setup command is repeatable and preserves records that already exist. T
 
 For the generated demo records, sign in with student ID `100001` or email `maya.chen@example.test` and password `AlumniBridge123!`. Demo credentials are for local development only; the command is disabled in production.
 
-The local staff account is `admin@example.test` with password `AdminBridge123!`. It opens the read-only dashboard at `http://localhost:3000/admin`.
+The local staff account is `admin@example.test` with password `AdminBridge123!`. It opens the staff workspace at `http://localhost:3000/admin`, including alumni create/edit management.
 
 Laravel runs at `http://localhost:8000`. The current API health endpoint is:
 
@@ -197,7 +197,7 @@ The migration is domain-by-domain:
 2. **Read-only alumni directory** — implemented with search, filters, and pagination
 3. **Identity** — implemented with Sanctum sessions, CSRF checks, throttling, and safe upgrade from legacy password hashes
 4. **Alumni writes** — activation and profile editing
-5. **Administration** — staff authentication and a read-only dashboard are implemented; CRUD, reference data, imports, and moderation remain
+5. **Administration** — staff authentication, the dashboard, and alumni create/edit are implemented; administrator management, reference data, imports, donations, and moderation remain
 6. **Giving and reporting** — donation workflows and analytics
 7. **Cutover** — production routing, observation, rollback, and legacy retirement
 

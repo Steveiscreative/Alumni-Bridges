@@ -40,7 +40,7 @@ The new platform currently includes:
 - Secure alumni and staff authentication through Laravel Sanctum with isolated, CSRF-protected, HTTP-only session cookies.
 - Automatic migration from legacy MD5 credentials to Laravel's bcrypt password hashes after a successful sign-in.
 - Login throttling, generic authentication errors, and session-aware account/logout screens.
-- A staff dashboard with record totals, recent alumni, protected alumni create/edit workflows, managed degree/department reference data, and administrator-only staff account management.
+- A staff dashboard with record totals, recent alumni, protected alumni create/edit workflows, CSV preview/import, managed degree/department reference data, and administrator-only staff account management.
 - Separate backend and frontend production builds with GitHub Actions.
 
 Alumni profile writes, administrator management, reference-data editing, imports, donations, and reports still use the legacy implementation or are planned for migration. Staff can now create and edit alumni records through an authorized, validated modern workflow.
@@ -197,7 +197,7 @@ The migration is domain-by-domain:
 2. **Read-only alumni directory** — implemented with search, filters, and pagination
 3. **Identity** — implemented with Sanctum sessions, CSRF checks, throttling, and safe upgrade from legacy password hashes
 4. **Alumni writes** — activation and profile editing
-5. **Administration** — staff authentication, the dashboard, alumni create/edit, reference data, and staff-account governance are implemented; imports, donations, and moderation remain
+5. **Administration** — staff authentication, the dashboard, alumni create/edit, CSV imports, reference data, and staff-account governance are implemented; donations and moderation remain
 6. **Giving and reporting** — donation workflows and analytics
 7. **Cutover** — production routing, observation, rollback, and legacy retirement
 

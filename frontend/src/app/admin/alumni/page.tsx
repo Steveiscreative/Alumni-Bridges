@@ -44,12 +44,20 @@ function AlumniRecords() {
             Search, add, and update alumni records.
           </p>
         </div>
-        <Link
-          className="inline-flex justify-center rounded-full bg-[#174d42] px-5 py-3 text-sm font-semibold text-white hover:bg-[#103c34]"
-          href="/admin/alumni/new"
-        >
-          Add alumni record
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            className="inline-flex justify-center rounded-full border border-[#adc1b8] bg-white px-5 py-3 text-sm font-semibold hover:border-[#174d42]"
+            href="/admin/alumni/import"
+          >
+            Import CSV
+          </Link>
+          <Link
+            className="inline-flex justify-center rounded-full bg-[#174d42] px-5 py-3 text-sm font-semibold text-white hover:bg-[#103c34]"
+            href="/admin/alumni/new"
+          >
+            Add alumni record
+          </Link>
+        </div>
       </div>
 
       <div className="mt-9 rounded-3xl border border-[#c9d5cf] bg-white">

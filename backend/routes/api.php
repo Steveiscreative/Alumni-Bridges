@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AdminAccountController;
 use App\Http\Controllers\Api\AdminAlumniController;
+use App\Http\Controllers\Api\AdminAlumniImportController;
 use App\Http\Controllers\Api\AdminAuthController;
 use App\Http\Controllers\Api\AdminDashboardController;
 use App\Http\Controllers\Api\AdminReferenceDataController;
@@ -34,6 +35,10 @@ Route::prefix('v1')->group(function (): void {
             ->middleware(['auth:admin', 'admin.role']);
         Route::apiResource('alumni', AdminAlumniController::class)
             ->except('destroy')
+            ->middleware(['auth:admin', 'admin.role']);
+        Route::post('alumni-import/preview', [AdminAlumniImportController::class, 'preview'])
+            ->middleware(['auth:admin', 'admin.role']);
+        Route::post('alumni-import', [AdminAlumniImportController::class, 'store'])
             ->middleware(['auth:admin', 'admin.role']);
         Route::get('reference-data/{type}', [AdminReferenceDataController::class, 'index'])
             ->middleware(['auth:admin', 'admin.role'])

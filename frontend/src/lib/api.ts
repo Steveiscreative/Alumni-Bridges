@@ -124,6 +124,18 @@ export type StaffRole = {
   name: string;
 };
 
+export type AlumniImportRow = {
+  row: number;
+  data: Record<string, string | number | null>;
+  errors: Record<string, string[]>;
+};
+
+export type AlumniImportPreview = {
+  rows: AlumniImportRow[];
+  valid_rows: number;
+  invalid_rows: number;
+};
+
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export async function getApiHealth(): Promise<ApiHealth> {
@@ -604,4 +616,67 @@ export async function updateStaffAccount(
 
 export async function deleteStaffAccount(id: number): Promise<void> {
   await staffMutation(`/api/v1/admin/staff/${id}`, "DELETE");
+}
+
+export async function previewAlumniImport(
+  file: File,
+): Promise<AlumniImportPreview> {
+  const csrfResponse = await fetch(`${apiUrl}/sanctum/csrf-cookie`, {
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+  if (!csrfResponse.ok) throw new Error("Could not secure this upload.");
+
+  const token = csrfToken();
+  if (!token) throw new Error("The API did not provide a CSRF token.");
+
+  const form = new FormData();
+  form.append("file", file);
+  const response = await fetch(`${apiUrl}/api/v1/admin/alumni-import/preview`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+      "X-XSRF-TOKEN": token,
+    },
+    body: form,
+  });
+  const body = await response.json();
+
+  if (!response.ok) {
+    throw new Error(body.message ?? "Could not preview the CSV file.");
+  }
+
+  return body as AlumniImportPreview;
+}
+
+export async function importAlumni(
+  rows: Array<Record<string, string | number | null>>,
+): Promise<number> {
+  const csrfResponse = await fetch(`${apiUrl}/sanctum/csrf-cookie`, {
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+  if (!csrfResponse.ok) throw new Error("Could not secure this import.");
+
+  const token = csrfToken();
+  if (!token) throw new Error("The API did not provide a CSRF token.");
+
+  const response = await fetch(`${apiUrl}/api/v1/admin/alumni-import`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      "X-XSRF-TOKEN": token,
+    },
+    body: JSON.stringify({ rows }),
+  });
+  const body = await response.json();
+
+  if (!response.ok) {
+    throw new Error(body.message ?? "Could not import the alumni records.");
+  }
+
+  return body.created as number;
 }

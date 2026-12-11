@@ -58,6 +58,32 @@ class SetupLegacyDemo extends Command
             });
         }
 
+        if (! Schema::hasTable('valid_payment_type')) {
+            Schema::create('valid_payment_type', function (Blueprint $table): void {
+                $table->increments('id');
+                $table->string('payment_type', 150)->unique();
+            });
+        }
+
+        if (! Schema::hasTable('donations')) {
+            Schema::create('donations', function (Blueprint $table): void {
+                $table->increments('id');
+                $table->string('payment_type', 150);
+                $table->decimal('donation_amount', 10, 2);
+                $table->date('date_donated');
+                $table->index('date_donated');
+            });
+        }
+
+        if (! Schema::hasTable('alumni_donations')) {
+            Schema::create('alumni_donations', function (Blueprint $table): void {
+                $table->increments('id');
+                $table->unsignedBigInteger('student_id');
+                $table->unsignedInteger('donation_id');
+                $table->index(['student_id', 'donation_id']);
+            });
+        }
+
         if (! Schema::hasTable('alumni')) {
             Schema::create('alumni', function (Blueprint $table): void {
                 $table->increments('id');
@@ -127,6 +153,10 @@ class SetupLegacyDemo extends Command
 
         foreach (['Bachelor of Arts', 'Bachelor of Science', 'Master of Business Administration'] as $degree) {
             DB::table('valid_degrees')->insertOrIgnore(['degree' => $degree]);
+        }
+
+        foreach (['Card', 'Check', 'Cash', 'Wire transfer'] as $paymentType) {
+            DB::table('valid_payment_type')->insertOrIgnore(['payment_type' => $paymentType]);
         }
     }
 

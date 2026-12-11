@@ -57,6 +57,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
               <Link className="hover:text-[#174d42]" href="/admin/alumni">
                 Alumni
               </Link>
+              <Link className="hover:text-[#174d42]" href="/admin/donations">
+                Giving
+              </Link>
               <Link
                 className="hover:text-[#174d42]"
                 href="/admin/reference-data"

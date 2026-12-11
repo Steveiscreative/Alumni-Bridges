@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\AdminAlumniController;
 use App\Http\Controllers\Api\AdminAlumniImportController;
 use App\Http\Controllers\Api\AdminAuthController;
 use App\Http\Controllers\Api\AdminDashboardController;
+use App\Http\Controllers\Api\AdminDonationController;
 use App\Http\Controllers\Api\AdminReferenceDataController;
 use App\Http\Controllers\Api\AlumniDirectoryController;
 use App\Http\Controllers\Api\AuthController;
@@ -55,5 +56,9 @@ Route::prefix('v1')->group(function (): void {
         Route::apiResource('staff', AdminAccountController::class)
             ->parameters(['staff' => 'admin'])
             ->middleware(['auth:admin', 'admin.super']);
+        Route::get('donations', [AdminDonationController::class, 'index'])
+            ->middleware(['auth:admin', 'admin.role']);
+        Route::post('donations', [AdminDonationController::class, 'store'])
+            ->middleware(['auth:admin', 'admin.role']);
     });
 });

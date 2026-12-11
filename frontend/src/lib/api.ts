@@ -136,6 +136,35 @@ export type AlumniImportPreview = {
   invalid_rows: number;
 };
 
+export type Donation = {
+  id: number;
+  payment_type: string;
+  donation_amount: string;
+  date_donated: string;
+  student_id: number;
+  first_name: string;
+  last_name: string;
+  department: string | null;
+};
+
+export type DonationList = {
+  data: Donation[];
+  meta: {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+  };
+  summary: {
+    donation_count: number;
+    total_amount: string;
+  };
+  options: {
+    payment_types: string[];
+    years: number[];
+  };
+};
+
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export async function getApiHealth(): Promise<ApiHealth> {
@@ -679,4 +708,59 @@ export async function importAlumni(
   }
 
   return body.created as number;
+}
+
+export async function getDonations({
+  query = "",
+  year = "",
+  page = 1,
+}: {
+  query?: string;
+  year?: string;
+  page?: number;
+} = {}): Promise<DonationList> {
+  const params = new URLSearchParams({ page: String(page) });
+  if (query) params.set("q", query);
+  if (year) params.set("year", year);
+
+  return adminRequest(`/api/v1/admin/donations?${params.toString()}`);
+}
+
+export async function createDonation(body: {
+  student_id: number;
+  donation_amount: number;
+  payment_type: string;
+  date_donated: string;
+}): Promise<Donation> {
+  const csrfResponse = await fetch(`${apiUrl}/sanctum/csrf-cookie`, {
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+  if (!csrfResponse.ok) throw new Error("Could not secure this donation.");
+
+  const token = csrfToken();
+  if (!token) throw new Error("The API did not provide a CSRF token.");
+
+  const response = await fetch(`${apiUrl}/api/v1/admin/donations`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      "X-XSRF-TOKEN": token,
+    },
+    body: JSON.stringify(body),
+  });
+  const responseBody = await response.json();
+
+  if (!response.ok) {
+    const firstError = Object.values(responseBody.errors ?? {})[0];
+    throw new Error(
+      Array.isArray(firstError)
+        ? firstError[0]
+        : (responseBody.message ?? "Could not record the donation."),
+    );
+  }
+
+  return responseBody.data as Donation;
 }

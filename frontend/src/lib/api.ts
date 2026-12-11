@@ -18,7 +18,7 @@ export type Alumni = {
     twitter: string | null;
     facebook: string | null;
     linkedin: string | null;
-  };
+  } | null;
 };
 
 export type AlumniDirectory = {
@@ -184,6 +184,66 @@ export type GivingReport = {
     total: string;
   }>;
   options: { years: number[] };
+};
+
+export type CommunityProfile = {
+  id: number;
+  student_id: number;
+  first_name: string;
+  last_name: string;
+  headline: string | null;
+  bio: string | null;
+  degree: string | null;
+  department: string | null;
+  graduation_year: number | null;
+  email: string | null;
+  city: string | null;
+  state: string | null;
+  social_media: {
+    twitter: string | null;
+    facebook: string | null;
+    linkedin: string | null;
+  } | null;
+  is_self: boolean;
+  allow_connection_requests: boolean;
+  connection_status:
+    | "self"
+    | "none"
+    | "pending_sent"
+    | "pending_received"
+    | "connected";
+};
+
+export type CommunityPrivacy = {
+  discoverable: boolean;
+  show_email: boolean;
+  show_location: boolean;
+  show_social_links: boolean;
+  allow_connection_requests: boolean;
+  headline: string | null;
+  bio: string | null;
+};
+
+export type Connection = {
+  id: number;
+  status: "pending" | "accepted";
+  message: string | null;
+  direction: "incoming" | "outgoing";
+  requested_at: string;
+  person: {
+    id: number;
+    student_id: number;
+    first_name: string;
+    last_name: string;
+    department: string | null;
+    graduation_year: number | null;
+  };
+};
+
+export type ConnectionList = {
+  incoming: Connection[];
+  outgoing: Connection[];
+  connections: Connection[];
 };
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -789,4 +849,88 @@ export async function createDonation(body: {
 export async function getGivingReport(year?: number): Promise<GivingReport> {
   const params = year ? `?year=${year}` : "";
   return adminRequest(`/api/v1/admin/reports/giving${params}`);
+}
+
+export async function getCommunityProfile(
+  alumnusId: number,
+): Promise<{ data: CommunityProfile; connection_id: number | null }> {
+  return adminRequest(`/api/v1/community/alumni/${alumnusId}`);
+}
+
+export async function getCommunityPrivacy(): Promise<CommunityPrivacy> {
+  const response = await adminRequest<{ data: CommunityPrivacy }>(
+    "/api/v1/community/privacy",
+  );
+  return response.data;
+}
+
+async function communityMutation<T>(
+  path: string,
+  method: "POST" | "PUT" | "PATCH" | "DELETE",
+  body?: Record<string, unknown>,
+): Promise<T> {
+  const csrfResponse = await fetch(`${apiUrl}/sanctum/csrf-cookie`, {
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+  if (!csrfResponse.ok) throw new Error("Could not secure this request.");
+
+  const token = csrfToken();
+  if (!token) throw new Error("The API did not provide a CSRF token.");
+
+  const response = await fetch(`${apiUrl}${path}`, {
+    method,
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      "X-XSRF-TOKEN": token,
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+
+  if (response.status === 204) return undefined as T;
+  const responseBody = await response.json();
+  if (!response.ok) {
+    const firstError = Object.values(responseBody.errors ?? {})[0];
+    throw new Error(
+      Array.isArray(firstError)
+        ? firstError[0]
+        : (responseBody.message ?? "The community request failed."),
+    );
+  }
+  return responseBody as T;
+}
+
+export async function updateCommunityPrivacy(
+  privacy: CommunityPrivacy,
+): Promise<CommunityPrivacy> {
+  const response = await communityMutation<{ data: CommunityPrivacy }>(
+    "/api/v1/community/privacy",
+    "PUT",
+    privacy as unknown as Record<string, unknown>,
+  );
+  return response.data;
+}
+
+export async function getConnections(): Promise<ConnectionList> {
+  return adminRequest("/api/v1/community/connections");
+}
+
+export async function requestConnection(
+  studentId: number,
+  message: string,
+): Promise<void> {
+  await communityMutation("/api/v1/community/connections", "POST", {
+    student_id: studentId,
+    message,
+  });
+}
+
+export async function acceptConnection(id: number): Promise<void> {
+  await communityMutation(`/api/v1/community/connections/${id}/accept`, "PATCH");
+}
+
+export async function removeConnection(id: number): Promise<void> {
+  await communityMutation(`/api/v1/community/connections/${id}`, "DELETE");
 }

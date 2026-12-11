@@ -84,6 +84,38 @@ class SetupLegacyDemo extends Command
             });
         }
 
+        if (! Schema::hasTable('community_privacy')) {
+            Schema::create('community_privacy', function (Blueprint $table): void {
+                $table->unsignedBigInteger('student_id')->primary();
+                $table->boolean('discoverable')->default(true);
+                $table->boolean('show_email')->default(false);
+                $table->boolean('show_location')->default(true);
+                $table->boolean('show_social_links')->default(true);
+                $table->boolean('allow_connection_requests')->default(true);
+                $table->string('headline')->nullable();
+                $table->text('bio')->nullable();
+                $table->timestamps();
+            });
+        }
+
+        if (! Schema::hasTable('alumni_connections')) {
+            Schema::create('alumni_connections', function (Blueprint $table): void {
+                $table->id();
+                $table->unsignedBigInteger('requester_student_id');
+                $table->unsignedBigInteger('recipient_student_id');
+                $table->string('message', 500)->nullable();
+                $table->string('status', 20)->default('pending');
+                $table->timestamp('responded_at')->nullable();
+                $table->timestamps();
+                $table->unique(
+                    ['requester_student_id', 'recipient_student_id'],
+                    'connections_pair_unique',
+                );
+                $table->index(['recipient_student_id', 'status']);
+                $table->index(['requester_student_id', 'status']);
+            });
+        }
+
         if (! Schema::hasTable('alumni')) {
             Schema::create('alumni', function (Blueprint $table): void {
                 $table->increments('id');

@@ -41,6 +41,7 @@ The new platform currently includes:
 - Automatic migration from legacy MD5 credentials to Laravel's bcrypt password hashes after a successful sign-in.
 - Login throttling, generic authentication errors, and session-aware account/logout screens.
 - A staff dashboard with record totals, recent alumni, protected alumni create/edit workflows, CSV preview/import, managed degree/department reference data, administrator-only staff account management, and giving records.
+- Privacy-controlled alumni profiles with optional introductions and consent-based connection requests.
 - Separate backend and frontend production builds with GitHub Actions.
 
 Alumni profile writes, administrator management, reference-data editing, imports, donations, and reports still use the legacy implementation or are planned for migration. Staff can now create and edit alumni records through an authorized, validated modern workflow.
@@ -199,7 +200,8 @@ The migration is domain-by-domain:
 4. **Alumni writes** — activation and profile editing
 5. **Administration** — staff authentication, the dashboard, alumni create/edit, CSV imports, reference data, and staff-account governance are implemented.
 6. **Giving and reporting** — donation entry, alumni allocation, filtered records, annual summaries, monthly trends, and giving breakdowns are implemented; exports remain
-7. **Cutover** — production routing, observation, rollback, and legacy retirement
+7. **Community** — privacy-aware alumni profiles, profile introductions, connection requests with notes, and connection management are implemented
+8. **Cutover** — production routing, observation, rollback, and legacy retirement
 
 No production schema migration or destructive write-path cutover occurs during the current foundation stage.
 

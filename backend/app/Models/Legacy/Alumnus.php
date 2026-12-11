@@ -44,6 +44,11 @@ class Alumnus extends Model implements AuthenticatableContract
         return $this->hasOne(SocialMedia::class, 'student_id', 'student_id');
     }
 
+    public function privacy(): HasOne
+    {
+        return $this->hasOne(CommunityPrivacy::class, 'student_id', 'student_id');
+    }
+
     public function donations(): BelongsToMany
     {
         return $this->belongsToMany(

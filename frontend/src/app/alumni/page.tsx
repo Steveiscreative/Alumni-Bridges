@@ -98,9 +98,10 @@ async function Directory({
       {directory.data.length > 0 ? (
         <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {directory.data.map((alumnus) => (
-            <article
+            <Link
               className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
               key={alumnus.id}
+              href={`/community/alumni/${alumnus.id}`}
             >
               <div className="flex items-start justify-between">
                 <div className="grid size-12 place-items-center rounded-full bg-teal-50 font-semibold text-teal-800">
@@ -122,7 +123,7 @@ async function Directory({
                 {[alumnus.city, alumnus.state].filter(Boolean).join(", ") ||
                   "Location unavailable"}
               </div>
-            </article>
+            </Link>
           ))}
         </div>
       ) : (

@@ -8,14 +8,27 @@ use App\Http\Controllers\Api\AdminDashboardController;
 use App\Http\Controllers\Api\AdminDonationController;
 use App\Http\Controllers\Api\AdminGivingReportController;
 use App\Http\Controllers\Api\AdminReferenceDataController;
+use App\Http\Controllers\Api\AlumniConnectionController;
 use App\Http\Controllers\Api\AlumniDirectoryController;
+use App\Http\Controllers\Api\AlumniProfileController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CommunityPrivacyController;
 use App\Http\Controllers\Api\HealthController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
     Route::get('/health', HealthController::class);
     Route::get('/alumni', [AlumniDirectoryController::class, 'index']);
+
+    Route::prefix('community')->middleware('auth:web')->group(function (): void {
+        Route::get('/privacy', [CommunityPrivacyController::class, 'show']);
+        Route::put('/privacy', [CommunityPrivacyController::class, 'update']);
+        Route::get('/alumni/{alumnus}', [AlumniProfileController::class, 'show']);
+        Route::get('/connections', [AlumniConnectionController::class, 'index']);
+        Route::post('/connections', [AlumniConnectionController::class, 'store']);
+        Route::patch('/connections/{connection}/accept', [AlumniConnectionController::class, 'accept']);
+        Route::delete('/connections/{connection}', [AlumniConnectionController::class, 'destroy']);
+    });
 
     Route::prefix('auth')->group(function (): void {
         Route::post('/login', [AuthController::class, 'store'])

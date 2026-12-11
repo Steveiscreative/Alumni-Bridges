@@ -95,6 +95,26 @@ export default function AccountPage() {
                 <p className="mt-2 font-medium">{user.role_id}</p>
               </div>
             </div>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                className="rounded-full bg-white px-5 py-3 text-sm font-semibold text-slate-950"
+                href="/community/privacy"
+              >
+                Profile & privacy
+              </Link>
+              <Link
+                className="rounded-full border border-white/25 px-5 py-3 text-sm font-semibold text-white"
+                href="/connections"
+              >
+                Connections
+              </Link>
+              <Link
+                className="rounded-full border border-white/25 px-5 py-3 text-sm font-semibold text-white"
+                href="/alumni"
+              >
+                Browse alumni
+              </Link>
+            </div>
           </div>
         )}
       </section>

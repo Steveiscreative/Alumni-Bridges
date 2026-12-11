@@ -22,6 +22,7 @@ class AlumniDirectoryController extends Controller
             ], 503);
         }
 
+        $viewerStudentId = $request->user('web')?->student_id;
         $query = Alumnus::query()
             ->select([
                 'id',
@@ -35,6 +36,21 @@ class AlumniDirectoryController extends Controller
                 'graduation_year',
             ])
             ->with('socialMedia:id,student_id,twitter,facebook,linkedin');
+
+        if (Schema::hasTable('community_privacy')) {
+            $query->with('privacy')->where(function ($privacyQuery) use ($viewerStudentId): void {
+                $privacyQuery
+                    ->whereDoesntHave('privacy')
+                    ->orWhereHas(
+                        'privacy',
+                        fn ($query) => $query->where('discoverable', true),
+                    );
+
+                if ($viewerStudentId !== null) {
+                    $privacyQuery->orWhere('student_id', $viewerStudentId);
+                }
+            });
+        }
 
         if ($request->filled('q')) {
             foreach (preg_split('/\s+/', trim((string) $request->string('q'))) ?: [] as $term) {

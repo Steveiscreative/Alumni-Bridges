@@ -63,6 +63,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
               >
                 Reference data
               </Link>
+              {admin.role_id >= 3 && (
+                <Link className="hover:text-[#174d42]" href="/admin/staff">
+                  Staff
+                </Link>
+              )}
             </nav>
           </div>
           <div className="flex items-center gap-4">

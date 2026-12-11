@@ -110,6 +110,20 @@ export type ReferenceDataItem = {
 
 export type ReferenceDataType = "degrees" | "departments";
 
+export type StaffAccount = {
+  id: number;
+  email: string;
+  first_name: string;
+  last_name: string;
+  role_id: number;
+  role_name: string;
+};
+
+export type StaffRole = {
+  id: number;
+  name: string;
+};
+
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export async function getApiHealth(): Promise<ApiHealth> {
@@ -516,4 +530,78 @@ export async function deleteReferenceData(
     `/api/v1/admin/reference-data/${type}/${id}`,
     "DELETE",
   );
+}
+
+export async function getStaffAccounts(): Promise<{
+  data: StaffAccount[];
+  roles: StaffRole[];
+}> {
+  return adminRequest("/api/v1/admin/staff");
+}
+
+export async function getStaffAccount(
+  id: number,
+): Promise<{ data: StaffAccount; roles: StaffRole[] }> {
+  return adminRequest(`/api/v1/admin/staff/${id}`);
+}
+
+async function staffMutation(
+  path: string,
+  method: "POST" | "PATCH" | "DELETE",
+  body?: Record<string, string | number>,
+): Promise<StaffAccount | null> {
+  const csrfResponse = await fetch(`${apiUrl}/sanctum/csrf-cookie`, {
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+  if (!csrfResponse.ok) throw new Error("Could not secure this request.");
+
+  const token = csrfToken();
+  if (!token) throw new Error("The API did not provide a CSRF token.");
+
+  const response = await fetch(`${apiUrl}${path}`, {
+    method,
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      "X-XSRF-TOKEN": token,
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+
+  if (response.status === 204) return null;
+
+  const responseBody = await response.json();
+  if (!response.ok) {
+    const firstError = Object.values(responseBody.errors ?? {})[0];
+    throw new Error(
+      Array.isArray(firstError)
+        ? firstError[0]
+        : (responseBody.message ?? "Could not save the staff account."),
+    );
+  }
+
+  return responseBody.data as StaffAccount;
+}
+
+export async function createStaffAccount(
+  body: Record<string, string | number>,
+): Promise<StaffAccount> {
+  return (await staffMutation("/api/v1/admin/staff", "POST", body)) as StaffAccount;
+}
+
+export async function updateStaffAccount(
+  id: number,
+  body: Record<string, string | number>,
+): Promise<StaffAccount> {
+  return (await staffMutation(
+    `/api/v1/admin/staff/${id}`,
+    "PATCH",
+    body,
+  )) as StaffAccount;
+}
+
+export async function deleteStaffAccount(id: number): Promise<void> {
+  await staffMutation(`/api/v1/admin/staff/${id}`, "DELETE");
 }

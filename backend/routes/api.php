@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AdminAccountController;
 use App\Http\Controllers\Api\AdminAlumniController;
 use App\Http\Controllers\Api\AdminAuthController;
 use App\Http\Controllers\Api\AdminDashboardController;
@@ -46,5 +47,8 @@ Route::prefix('v1')->group(function (): void {
         Route::delete('reference-data/{type}/{id}', [AdminReferenceDataController::class, 'destroy'])
             ->middleware(['auth:admin', 'admin.role'])
             ->whereIn('type', ['degrees', 'departments']);
+        Route::apiResource('staff', AdminAccountController::class)
+            ->parameters(['staff' => 'admin'])
+            ->middleware(['auth:admin', 'admin.super']);
     });
 });

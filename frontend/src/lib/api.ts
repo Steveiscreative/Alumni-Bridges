@@ -102,6 +102,14 @@ export type AdminAlumniList = {
   };
 };
 
+export type ReferenceDataItem = {
+  id: number;
+  name: string;
+  usage_count: number;
+};
+
+export type ReferenceDataType = "degrees" | "departments";
+
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export async function getApiHealth(): Promise<ApiHealth> {
@@ -426,4 +434,86 @@ export async function updateAdminAlumnus(
   body: Record<string, string | number | null>,
 ): Promise<AdminAlumnus> {
   return alumniMutation(`/api/v1/admin/alumni/${id}`, "PATCH", body);
+}
+
+export async function getReferenceData(
+  type: ReferenceDataType,
+): Promise<ReferenceDataItem[]> {
+  const response = await adminRequest<{ data: ReferenceDataItem[] }>(
+    `/api/v1/admin/reference-data/${type}`,
+  );
+  return response.data;
+}
+
+async function referenceDataMutation(
+  path: string,
+  method: "POST" | "PATCH" | "DELETE",
+  body?: { name: string },
+): Promise<ReferenceDataItem | null> {
+  const csrfResponse = await fetch(`${apiUrl}/sanctum/csrf-cookie`, {
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+  if (!csrfResponse.ok) throw new Error("Could not secure this request.");
+
+  const token = csrfToken();
+  if (!token) throw new Error("The API did not provide a CSRF token.");
+
+  const response = await fetch(`${apiUrl}${path}`, {
+    method,
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      "X-XSRF-TOKEN": token,
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+
+  if (response.status === 204) return null;
+
+  const responseBody = await response.json();
+  if (!response.ok) {
+    const firstError = Object.values(responseBody.errors ?? {})[0];
+    throw new Error(
+      Array.isArray(firstError)
+        ? firstError[0]
+        : (responseBody.message ?? "Could not update reference data."),
+    );
+  }
+
+  return responseBody.data as ReferenceDataItem;
+}
+
+export async function createReferenceData(
+  type: ReferenceDataType,
+  name: string,
+): Promise<ReferenceDataItem> {
+  return (await referenceDataMutation(
+    `/api/v1/admin/reference-data/${type}`,
+    "POST",
+    { name },
+  )) as ReferenceDataItem;
+}
+
+export async function renameReferenceData(
+  type: ReferenceDataType,
+  id: number,
+  name: string,
+): Promise<ReferenceDataItem> {
+  return (await referenceDataMutation(
+    `/api/v1/admin/reference-data/${type}/${id}`,
+    "PATCH",
+    { name },
+  )) as ReferenceDataItem;
+}
+
+export async function deleteReferenceData(
+  type: ReferenceDataType,
+  id: number,
+): Promise<void> {
+  await referenceDataMutation(
+    `/api/v1/admin/reference-data/${type}/${id}`,
+    "DELETE",
+  );
 }

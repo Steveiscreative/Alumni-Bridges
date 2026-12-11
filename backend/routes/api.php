@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AdminAlumniController;
 use App\Http\Controllers\Api\AdminAuthController;
 use App\Http\Controllers\Api\AdminDashboardController;
+use App\Http\Controllers\Api\AdminReferenceDataController;
 use App\Http\Controllers\Api\AlumniDirectoryController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\HealthController;
@@ -33,5 +34,17 @@ Route::prefix('v1')->group(function (): void {
         Route::apiResource('alumni', AdminAlumniController::class)
             ->except('destroy')
             ->middleware(['auth:admin', 'admin.role']);
+        Route::get('reference-data/{type}', [AdminReferenceDataController::class, 'index'])
+            ->middleware(['auth:admin', 'admin.role'])
+            ->whereIn('type', ['degrees', 'departments']);
+        Route::post('reference-data/{type}', [AdminReferenceDataController::class, 'store'])
+            ->middleware(['auth:admin', 'admin.role'])
+            ->whereIn('type', ['degrees', 'departments']);
+        Route::patch('reference-data/{type}/{id}', [AdminReferenceDataController::class, 'update'])
+            ->middleware(['auth:admin', 'admin.role'])
+            ->whereIn('type', ['degrees', 'departments']);
+        Route::delete('reference-data/{type}/{id}', [AdminReferenceDataController::class, 'destroy'])
+            ->middleware(['auth:admin', 'admin.role'])
+            ->whereIn('type', ['degrees', 'departments']);
     });
 });

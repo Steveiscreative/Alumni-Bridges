@@ -208,6 +208,8 @@ No production schema migration or destructive write-path cutover occurs during t
 
 See [docs/MODERNIZATION.md](docs/MODERNIZATION.md) for database compatibility rules, API conventions, domain definitions, and the release checklist.
 
+Production image setup, environment requirements, additive migrations, smoke tests, and the cutover/rollback sequence are documented in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
 ## Current safety notes
 
 - Do not run Laravel migrations or the demo setup command against a production legacy database.

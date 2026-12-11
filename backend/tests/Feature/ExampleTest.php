@@ -13,9 +13,12 @@ class ExampleTest extends TestCase
 
         $response
             ->assertOk()
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('X-Frame-Options', 'DENY')
             ->assertJson([
                 'status' => 'ok',
                 'version' => '1.0',
+                'database' => 'ok',
             ]);
     }
 }

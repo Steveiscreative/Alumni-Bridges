@@ -1,0 +1,6 @@
+.env*
+!.env.example
+.git
+.next
+node_modules
+test-results

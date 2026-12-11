@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\AdminAlumniImportController;
 use App\Http\Controllers\Api\AdminAuthController;
 use App\Http\Controllers\Api\AdminDashboardController;
 use App\Http\Controllers\Api\AdminDonationController;
+use App\Http\Controllers\Api\AdminGivingReportController;
 use App\Http\Controllers\Api\AdminReferenceDataController;
 use App\Http\Controllers\Api\AlumniDirectoryController;
 use App\Http\Controllers\Api\AuthController;
@@ -59,6 +60,8 @@ Route::prefix('v1')->group(function (): void {
         Route::get('donations', [AdminDonationController::class, 'index'])
             ->middleware(['auth:admin', 'admin.role']);
         Route::post('donations', [AdminDonationController::class, 'store'])
+            ->middleware(['auth:admin', 'admin.role']);
+        Route::get('reports/giving', AdminGivingReportController::class)
             ->middleware(['auth:admin', 'admin.role']);
     });
 });

@@ -198,7 +198,7 @@ The migration is domain-by-domain:
 3. **Identity** — implemented with Sanctum sessions, CSRF checks, throttling, and safe upgrade from legacy password hashes
 4. **Alumni writes** — activation and profile editing
 5. **Administration** — staff authentication, the dashboard, alumni create/edit, CSV imports, reference data, and staff-account governance are implemented.
-6. **Giving and reporting** — donation entry, alumni allocation, and filtered giving totals are implemented; broader reporting remains
+6. **Giving and reporting** — donation entry, alumni allocation, filtered records, annual summaries, monthly trends, and giving breakdowns are implemented; exports remain
 7. **Cutover** — production routing, observation, rollback, and legacy retirement
 
 No production schema migration or destructive write-path cutover occurs during the current foundation stage.

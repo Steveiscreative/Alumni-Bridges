@@ -165,6 +165,27 @@ export type DonationList = {
   };
 };
 
+export type GivingReport = {
+  year: number;
+  summary: {
+    donation_count: number;
+    total_amount: string;
+    donor_count: number;
+    average_gift: string;
+  };
+  monthly: Array<{ month: number; label: string; total: string }>;
+  by_payment_type: Array<{ label: string; count: number; total: string }>;
+  by_department: Array<{ label: string; count: number; total: string }>;
+  by_class: Array<{ label: string; count: number; total: string }>;
+  top_donors: Array<{
+    student_id: number;
+    name: string;
+    gift_count: number;
+    total: string;
+  }>;
+  options: { years: number[] };
+};
+
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export async function getApiHealth(): Promise<ApiHealth> {
@@ -763,4 +784,9 @@ export async function createDonation(body: {
   }
 
   return responseBody.data as Donation;
+}
+
+export async function getGivingReport(year?: number): Promise<GivingReport> {
+  const params = year ? `?year=${year}` : "";
+  return adminRequest(`/api/v1/admin/reports/giving${params}`);
 }

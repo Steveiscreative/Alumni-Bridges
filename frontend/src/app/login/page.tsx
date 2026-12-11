@@ -119,6 +119,15 @@ export default function LoginPage() {
               Open the staff workspace
             </Link>
           </p>
+          <p className="mt-3 text-center text-sm text-slate-500">
+            First time here?{" "}
+            <Link
+              className="font-semibold text-teal-800 underline underline-offset-4"
+              href="/activate"
+            >
+              Activate your alumni account
+            </Link>
+          </p>
         </div>
       </section>
     </main>

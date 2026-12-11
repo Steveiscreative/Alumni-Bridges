@@ -981,3 +981,43 @@ export async function updateAlumniPassword(body: {
 }): Promise<void> {
   await communityMutation("/api/v1/account/password", "PUT", body);
 }
+
+export async function requestAlumniActivation(
+  studentId: string,
+  email: string,
+): Promise<void> {
+  const response = await postWithCsrf("/api/v1/auth/activation/request", {
+    student_id: studentId,
+    email,
+  });
+  if (!response.ok) {
+    const body = await response.json();
+    const firstError = Object.values(body.errors ?? {})[0];
+    throw new Error(
+      Array.isArray(firstError)
+        ? firstError[0]
+        : (body.message ?? "Could not request activation."),
+    );
+  }
+}
+
+export async function confirmAlumniActivation(
+  token: string,
+  password: string,
+  confirmation: string,
+): Promise<void> {
+  const response = await postWithCsrf("/api/v1/auth/activation/confirm", {
+    token,
+    password,
+    password_confirmation: confirmation,
+  });
+  if (!response.ok) {
+    const body = await response.json();
+    const firstError = Object.values(body.errors ?? {})[0];
+    throw new Error(
+      Array.isArray(firstError)
+        ? firstError[0]
+        : (body.message ?? "Could not activate this account."),
+    );
+  }
+}

@@ -42,7 +42,7 @@ The new platform currently includes:
 - Login throttling, generic authentication errors, and session-aware account/logout screens.
 - A staff dashboard with record totals, recent alumni, protected alumni create/edit workflows, CSV preview/import, managed degree/department reference data, administrator-only staff account management, and giving records.
 - Privacy-controlled alumni profiles with optional introductions and consent-based connection requests.
-- Self-service alumni contact/social updates and secure password rotation with forced reauthentication.
+- Self-service alumni contact/social updates, token-based first-time activation, and secure password rotation with forced reauthentication.
 - Separate backend and frontend production builds with GitHub Actions.
 
 Alumni profile writes, administrator management, reference-data editing, imports, donations, and reports still use the legacy implementation or are planned for migration. Staff can now create and edit alumni records through an authorized, validated modern workflow.
@@ -198,7 +198,7 @@ The migration is domain-by-domain:
 1. **Foundation** — Laravel, Next.js, API health, CORS, CI, and legacy mappings
 2. **Read-only alumni directory** — implemented with search, filters, and pagination
 3. **Identity** — implemented with Sanctum sessions, CSRF checks, throttling, and safe upgrade from legacy password hashes
-4. **Alumni writes** — self-service contact, social, and password updates are implemented; initial activation remains
+4. **Alumni writes** — self-service contact/social updates, secure password rotation, and one-time emailed activation are implemented
 5. **Administration** — staff authentication, the dashboard, alumni create/edit, CSV imports, reference data, and staff-account governance are implemented.
 6. **Giving and reporting** — donation entry, alumni allocation, filtered records, annual summaries, monthly trends, and giving breakdowns are implemented; exports remain
 7. **Community** — privacy-aware alumni profiles, profile introductions, connection requests with notes, and connection management are implemented

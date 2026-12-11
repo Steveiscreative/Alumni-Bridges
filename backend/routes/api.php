@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\AdminDonationController;
 use App\Http\Controllers\Api\AdminGivingReportController;
 use App\Http\Controllers\Api\AdminReferenceDataController;
 use App\Http\Controllers\Api\AlumniAccountController;
+use App\Http\Controllers\Api\AlumniActivationController;
 use App\Http\Controllers\Api\AlumniConnectionController;
 use App\Http\Controllers\Api\AlumniDirectoryController;
 use App\Http\Controllers\Api\AlumniProfileController;
@@ -32,6 +33,10 @@ Route::prefix('v1')->group(function (): void {
     });
 
     Route::prefix('auth')->group(function (): void {
+        Route::post('/activation/request', [AlumniActivationController::class, 'request'])
+            ->middleware('throttle:5,1');
+        Route::post('/activation/confirm', [AlumniActivationController::class, 'confirm'])
+            ->middleware('throttle:10,1');
         Route::post('/login', [AuthController::class, 'store'])
             ->middleware('throttle:5,1');
         Route::get('/session', [AuthController::class, 'show'])

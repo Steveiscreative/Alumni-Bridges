@@ -116,6 +116,17 @@ class SetupLegacyDemo extends Command
             });
         }
 
+        if (! Schema::hasTable('alumni_activation_tokens')) {
+            Schema::create('alumni_activation_tokens', function (Blueprint $table): void {
+                $table->id();
+                $table->unsignedBigInteger('student_id')->index();
+                $table->string('token_hash', 64)->unique();
+                $table->timestamp('expires_at');
+                $table->timestamp('used_at')->nullable();
+                $table->timestamps();
+            });
+        }
+
         if (! Schema::hasTable('alumni')) {
             Schema::create('alumni', function (Blueprint $table): void {
                 $table->increments('id');

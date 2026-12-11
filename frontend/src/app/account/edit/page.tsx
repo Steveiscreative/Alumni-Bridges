@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 
@@ -11,6 +10,7 @@ import {
   updateAlumniPassword,
 } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth-store";
+import { SiteHeader } from "@/components/SiteHeader";
 
 export default function EditAccountPage() {
   const router = useRouter();
@@ -79,14 +79,7 @@ export default function EditAccountPage() {
 
   return (
     <main className="min-h-screen bg-[#f4f1e9] text-[#15342f]">
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-5 py-6 sm:px-8">
-        <Link className="font-semibold" href="/account">
-          Alumni Bridges
-        </Link>
-        <Link className="text-sm font-semibold text-[#42625b]" href="/account">
-          Back to account
-        </Link>
-      </header>
+      <SiteHeader />
 
       <div className="mx-auto w-full max-w-5xl px-5 py-10 sm:px-8">
         <h1 className="display text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">

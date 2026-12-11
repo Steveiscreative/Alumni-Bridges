@@ -10,6 +10,7 @@ import {
   getConnections,
   removeConnection,
 } from "@/lib/api";
+import { SiteHeader } from "@/components/SiteHeader";
 
 export default function ConnectionsPage() {
   const router = useRouter();
@@ -57,14 +58,7 @@ export default function ConnectionsPage() {
 
   return (
     <main className="min-h-screen bg-[#f4f1e9] text-[#15342f]">
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-5 py-6 sm:px-8">
-        <Link className="font-semibold" href="/account">
-          Alumni Bridges
-        </Link>
-        <Link className="text-sm font-semibold text-[#42625b]" href="/alumni">
-          Find alumni
-        </Link>
-      </header>
+      <SiteHeader />
 
       <div className="mx-auto w-full max-w-5xl px-5 py-12 sm:px-8">
         <h1 className="display text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">

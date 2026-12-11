@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { SiteHeader } from "@/components/SiteHeader";
 
 import { getAlumniDirectory } from "@/lib/api";
 
@@ -226,23 +227,7 @@ export default function AlumniPage({
 }) {
   return (
     <main className="min-h-screen bg-stone-100 text-slate-950">
-      <nav className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-8 lg:px-10">
-        <Link
-          className="flex items-center gap-3 font-semibold tracking-tight"
-          href="/"
-        >
-          <span className="grid size-9 place-items-center rounded-full bg-teal-700 text-sm text-white">
-            AB
-          </span>
-          Alumni Bridges
-        </Link>
-        <Link
-          className="text-sm font-semibold text-slate-600 hover:text-teal-700"
-          href="/"
-        >
-          Overview
-        </Link>
-      </nav>
+      <SiteHeader />
 
       <section className="mx-auto w-full max-w-7xl px-6 pb-20 pt-10 lg:px-10">
         <div className="mb-10">

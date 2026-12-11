@@ -2,61 +2,28 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
-import { signOut } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth-store";
+import { SiteHeader } from "@/components/SiteHeader";
 
 export default function AccountPage() {
   const router = useRouter();
   const user = useAuthStore((state) => state.alumni);
   const hydrated = useAuthStore((state) => state.hydrated);
-  const clearAlumni = useAuthStore((state) => state.clearAlumni);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (hydrated && !user) router.replace("/login");
   }, [hydrated, router, user]);
 
-  async function handleSignOut() {
-    try {
-      await signOut();
-      clearAlumni();
-      router.replace("/login");
-      router.refresh();
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not sign out.");
-    }
-  }
-
   return (
     <main className="min-h-screen bg-stone-100 text-slate-950">
-      <nav className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-8 lg:px-10">
-        <Link className="flex items-center gap-3 font-semibold tracking-tight" href="/">
-          <span className="grid size-9 place-items-center rounded-full bg-teal-700 text-sm text-white">
-            AB
-          </span>
-          Alumni Bridges
-        </Link>
-        {user && (
-          <button
-            className="text-sm font-semibold text-slate-600 hover:text-teal-700"
-            onClick={handleSignOut}
-          >
-            Sign out
-          </button>
-        )}
-      </nav>
+      <SiteHeader />
 
       <section className="mx-auto w-full max-w-3xl px-6 py-16">
         {!hydrated && (
           <div className="rounded-3xl bg-white p-10 text-slate-500 shadow-sm">
             Loading secure session...
-          </div>
-        )}
-        {error && (
-          <div className="rounded-3xl border border-rose-200 bg-rose-50 p-8 text-rose-900">
-            {error}
           </div>
         )}
         {hydrated && user && (

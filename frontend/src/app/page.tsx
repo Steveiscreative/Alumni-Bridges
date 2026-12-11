@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { getApiHealth } from "@/lib/api";
+import { SiteHeader } from "@/components/SiteHeader";
 
 const capabilities = [
   {
@@ -58,40 +59,7 @@ function ArrowIcon() {
 export default function Home() {
   return (
     <main className="overflow-hidden bg-[#f4f1e9] text-[#15342f]">
-      <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-5 sm:px-8 lg:px-10">
-        <Link
-          className="group flex items-center gap-3 font-semibold tracking-[-0.02em]"
-          href="/"
-        >
-          <span className="grid size-9 place-items-center rounded-full bg-[#174d42] text-xs text-white transition-transform group-hover:-rotate-6">
-            AB
-          </span>
-          <span className="text-lg">Alumni Bridges</span>
-        </Link>
-        <nav
-          aria-label="Primary navigation"
-          className="flex items-center gap-2 sm:gap-5"
-        >
-          <Link
-            className="hidden text-sm font-semibold text-[#42625b] transition hover:text-[#15342f] sm:inline"
-            href="/alumni"
-          >
-            Directory
-          </Link>
-          <Link
-            className="hidden text-sm font-semibold text-[#42625b] transition hover:text-[#15342f] md:inline"
-            href="/admin/login"
-          >
-            Staff
-          </Link>
-          <Link
-            className="rounded-full border border-[#b9c8c1] px-4 py-2.5 text-sm font-semibold transition hover:border-[#174d42] hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#174d42]"
-            href="/login"
-          >
-            Sign in
-          </Link>
-        </nav>
-      </header>
+      <SiteHeader />
 
       <section className="mx-auto grid w-full max-w-7xl gap-14 px-5 pb-20 pt-16 sm:px-8 sm:pt-24 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:px-10 lg:pb-28 lg:pt-28">
         <div>

@@ -10,6 +10,7 @@ import {
   removeConnection,
   requestConnection,
 } from "@/lib/api";
+import { SiteHeader } from "@/components/SiteHeader";
 
 export default function CommunityProfilePage() {
   return (
@@ -73,17 +74,7 @@ function CommunityProfile() {
 
   return (
     <main className="min-h-screen bg-[#f4f1e9] text-[#15342f]">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-6 sm:px-8">
-        <Link className="flex items-center gap-3 font-semibold" href="/">
-          <span className="grid size-9 place-items-center rounded-full bg-[#174d42] text-xs text-white">
-            AB
-          </span>
-          Alumni Bridges
-        </Link>
-        <Link className="text-sm font-semibold text-[#42625b]" href="/alumni">
-          Back to directory
-        </Link>
-      </header>
+      <SiteHeader />
 
       <div className="mx-auto w-full max-w-5xl px-5 py-12 sm:px-8">
         {loading && (
